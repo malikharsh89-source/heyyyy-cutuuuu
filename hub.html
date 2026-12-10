@@ -318,10 +318,17 @@
     .from('profiles')
     .select('*')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
 
-  const isHarsh = profile?.role === 'owner';
-  const displayName = profile?.display_name || 'My Love';
+  const metaRole = user.user_metadata?.role;
+  const metaName = user.user_metadata?.display_name || '';
+  const detectedName = profile?.display_name || metaName || 'My Love';
+  const isHarsh =
+    profile?.role === 'owner' ||
+    metaRole === 'owner' ||
+    detectedName.toLowerCase().includes('harsh') ||
+    (user.email || '').toLowerCase().includes('harsh');
+  const displayName = detectedName === 'My Love' ? (isHarsh ? 'Harsh' : 'Cutuuu') : detectedName;
 
   /* ── Update nav ── */
   document.getElementById('navName').textContent = displayName;
