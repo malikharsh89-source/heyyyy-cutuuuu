@@ -2,7 +2,7 @@
    CUTUUU ULTIMATE EDITION — Realtime Couple Game Engine
    js/realtime-games.js
    Enables real-time 2-player play from different locations
-   using Supabase Realtime (Presence + Broadcast + DB sync)
+   even if both log in with separate OR shared accounts!
    ════════════════════════════════════════════════════════════ */
 
 import {
@@ -28,18 +28,17 @@ export async function safeQuery(promise) {
   }
 }
 
+function getOrCreateClientId() {
+  let id = sessionStorage.getItem('cutuuu_client_id');
+  if (!id) {
+    id = (window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
+    sessionStorage.setItem('cutuuu_client_id', id);
+  }
+  return id;
+}
+
 /**
  * Create a real-time multiplayer session for any game.
- *
- * @param {Object} opts
- * @param {string} opts.gameId - unique key, e.g. 'wheel', 'battle_ttt', 'quiz'
- * @param {string} opts.gameTitle - human title for invites, e.g. 'Love Wheel 🎡'
- * @param {string} opts.pagePath - relative path from hub, e.g. 'pages/games/wheel.html'
- * @param {Object} opts.user - Supabase auth user
- * @param {Function} opts.onEvent - (eventName, payload, senderInfo) => void
- * @param {Function} [opts.onStateSync] - (stateObj) => void (called when snapshot loads or arrives)
- * @param {Function} [opts.onPartnerPresence] - (isOnline, partnerProfile) => void
- * @param {HTMLElement} [opts.mountBefore] - element before which the Live Couple Bar mounts
  */
 export async function createRealtimeGame({
   gameId,
@@ -49,45 +48,73 @@ export async function createRealtimeGame({
   onEvent,
   onStateSync,
   onPartnerPresence,
+  onRoleChange,
+  getStateSnapshot,
   mountBefore,
 }) {
+  const clientId = getOrCreateClientId();
+  const joinedAt = Date.now();
+
   const myProfile = await getProfile(user.id);
-  const myName =
+  const rawName = (
     myProfile?.display_name ||
     user.user_metadata?.display_name ||
-    (myProfile?.role === 'owner' ? 'Harsh' : 'Cutuuu');
-  const myRole =
-    myProfile?.role ||
-    (myName.toLowerCase().includes('harsh') ? 'owner' : 'partner');
-  const myAvatar = myRole === 'owner' ? '❤️' : '💕';
+    ''
+  ).trim();
+  const emailLower = (user.email || '').toLowerCase();
+
+  const inferredOwner =
+    myProfile?.role === 'owner' ||
+    user.user_metadata?.role === 'owner' ||
+    rawName.toLowerCase().includes('harsh') ||
+    emailLower.includes('harsh');
+
+  let myRole = sessionStorage.getItem('cutuuu_player_role') || (inferredOwner ? 'owner' : 'partner');
+  let myName = myRole === 'owner' ? 'Harsh' : 'Cutuuu';
+  let myAvatar = myRole === 'owner' ? '❤️' : '💕';
 
   const partnerId = await getOtherUserId(user.id);
-  let partnerProfile = partnerId ? await getProfile(partnerId) : null;
-  const partnerName =
-    partnerProfile?.display_name || (myRole === 'owner' ? 'Cutuuu' : 'Harsh');
-  const partnerAvatar = myRole === 'owner' ? '💕' : '❤️';
+  const partnerProfile = partnerId ? await getProfile(partnerId) : null;
+  let partnerName = myRole === 'owner' ? 'Cutuuu' : 'Harsh';
+  let partnerAvatar = myRole === 'owner' ? '💕' : '❤️';
 
   let partnerOnline = false;
+  let hasRequestedSync = false;
   const stateFeatureKey = `game_state_${gameId}`;
+
+  function syncNamesFromRole() {
+    myName = myRole === 'owner' ? 'Harsh' : 'Cutuuu';
+    myAvatar = myRole === 'owner' ? '❤️' : '💕';
+    partnerName = myRole === 'owner' ? 'Cutuuu' : 'Harsh';
+    partnerAvatar = myRole === 'owner' ? '💕' : '❤️';
+  }
+  syncNamesFromRole();
 
   // ── Render Live Couple Bar UI ──
   const bar = document.createElement('div');
   bar.className = 'rt-couple-bar';
   bar.id = 'rtCoupleBar';
   bar.innerHTML = `
+    <div class="rt-role-bar">
+      <span class="rt-role-label">Playing as:</span>
+      <div class="rt-role-pills">
+        <button type="button" class="rt-role-pill ${myRole === 'owner' ? 'active' : ''}" data-role="owner">❤️ Harsh</button>
+        <button type="button" class="rt-role-pill ${myRole === 'partner' ? 'active' : ''}" data-role="partner">💕 Cutuuu</button>
+      </div>
+    </div>
     <div class="rt-players-row">
       <div class="rt-player rt-player--me">
-        <span class="rt-avatar">${myAvatar}</span>
+        <span class="rt-avatar" id="rtMyAvatar">${myAvatar}</span>
         <div class="rt-player-info">
-          <span class="rt-name">${escapeHtml(myName)} (You)</span>
+          <span class="rt-name" id="rtMyName">${escapeHtml(myName)} (You)</span>
           <span class="rt-status rt-status--online">🟢 Online</span>
         </div>
       </div>
       <div class="rt-vs">💞</div>
       <div class="rt-player rt-player--partner" id="rtPartnerBox">
-        <span class="rt-avatar">${partnerAvatar}</span>
+        <span class="rt-avatar" id="rtPartnerAvatar">${partnerAvatar}</span>
         <div class="rt-player-info">
-          <span class="rt-name">${escapeHtml(partnerName)}</span>
+          <span class="rt-name" id="rtPartnerName">${escapeHtml(partnerName)}</span>
           <span class="rt-status rt-status--offline" id="rtPartnerStatus">⚪ Not in game yet</span>
         </div>
       </div>
@@ -119,6 +146,18 @@ export async function createRealtimeGame({
     } else {
       container.prepend(bar);
     }
+  }
+
+  function renderRoleUI() {
+    syncNamesFromRole();
+    document.getElementById('rtMyAvatar').textContent = myAvatar;
+    document.getElementById('rtMyName').textContent = `${myName} (You)`;
+    document.getElementById('rtPartnerAvatar').textContent = partnerAvatar;
+    document.getElementById('rtPartnerName').textContent = partnerName;
+    bar.querySelectorAll('.rt-role-pill').forEach((pill) => {
+      pill.classList.toggle('active', pill.dataset.role === myRole);
+    });
+    updatePartnerUI(partnerOnline);
   }
 
   function updatePartnerUI(online) {
@@ -157,37 +196,97 @@ export async function createRealtimeGame({
     setTimeout(() => floater.remove(), 2600);
   }
 
-  // ── Subscribe to Supabase Realtime Channel ──
+  // ── Subscribe to Supabase Realtime Channel (keyed by per-tab clientId) ──
   const channel = supabase.channel(`cutuuu-game:${gameId}`, {
     config: {
       broadcast: { self: false },
-      presence: { key: user.id },
+      presence: { key: clientId },
     },
   });
 
+  async function trackPresence() {
+    await channel.track({
+      clientId,
+      userId: user.id,
+      name: myName,
+      role: myRole,
+      joinedAt,
+    });
+  }
+
+  async function setRole(newRole, announce = true) {
+    if (newRole === myRole) return;
+    myRole = newRole;
+    sessionStorage.setItem('cutuuu_player_role', newRole);
+    renderRoleUI();
+    await trackPresence();
+    if (onRoleChange) onRoleChange(myRole, myName);
+    if (announce) {
+      await broadcast('__role_changed__', { role: myRole, name: myName });
+      showToast(`Now playing as ${myAvatar} ${myName}!`);
+    }
+  }
+
+  bar.querySelectorAll('.rt-role-pill').forEach((pill) => {
+    pill.addEventListener('click', () => setRole(pill.dataset.role, true));
+  });
+
   channel
-    .on('presence', { event: 'sync' }, () => {
+    .on('presence', { event: 'sync' }, async () => {
       const state = channel.presenceState();
-      const otherKeys = Object.keys(state).filter((k) => k !== user.id);
-      const isHere = otherKeys.length > 0;
+      const others = [];
+      for (const [key, entries] of Object.entries(state)) {
+        if (key === clientId) continue;
+        if (Array.isArray(entries)) {
+          entries.forEach((e) => others.push(e));
+        }
+      }
+      const isHere = others.length > 0;
       if (isHere && !partnerOnline) {
-        showToast(`${partnerName} joined ${gameTitle}! 💕`);
+        // Auto-resolve role collision if both joined with the same role
+        const collision = others.find((o) => o.role === myRole);
+        if (collision && collision.joinedAt < joinedAt) {
+          const otherRole = myRole === 'owner' ? 'partner' : 'owner';
+          await setRole(otherRole, false);
+          showToast(`Auto-set you as ${myAvatar} ${myName} so both can play! 💕`);
+        } else {
+          showToast(`${partnerName} joined ${gameTitle}! 💕`);
+        }
+
+        // Hand off live game state or request it
+        if (!hasRequestedSync) {
+          hasRequestedSync = true;
+          await broadcast('__request_state__', {});
+        }
       }
       updatePartnerUI(isHere);
     })
     .on('broadcast', { event: 'game_event' }, ({ payload }) => {
-      if (!payload || payload.senderId === user.id) return;
+      if (!payload || payload.clientId === clientId) return;
+
       if (payload.eventName === '__reaction__') {
         spawnFloatingReaction(payload.data.emoji, payload.senderName || partnerName);
         showLiveBanner(`${payload.senderName || partnerName} sent ${payload.data.emoji}`);
         return;
       }
-      if (payload.eventName === '__ping_sync__' && onStateSync && payload.data) {
-        onStateSync(payload.data);
+      if (payload.eventName === '__request_state__') {
+        if (getStateSnapshot) {
+          const snap = getStateSnapshot();
+          if (snap) broadcast('__state_handoff__', snap);
+        }
+        return;
+      }
+      if (payload.eventName === '__state_handoff__') {
+        if (onStateSync && payload.data) onStateSync(payload.data);
+        return;
+      }
+      if (payload.eventName === '__role_changed__') {
+        showLiveBanner(`${payload.data.name} switched to ${payload.data.role === 'owner' ? '❤️ Harsh' : '💕 Cutuuu'}`);
         return;
       }
       if (onEvent) {
         onEvent(payload.eventName, payload.data, {
+          clientId: payload.clientId,
           senderId: payload.senderId,
           senderName: payload.senderName || partnerName,
           senderRole: payload.senderRole,
@@ -196,12 +295,7 @@ export async function createRealtimeGame({
     })
     .subscribe(async (status) => {
       if (status === 'SUBSCRIBED') {
-        await channel.track({
-          userId: user.id,
-          name: myName,
-          role: myRole,
-          joinedAt: new Date().toISOString(),
-        });
+        await trackPresence();
       }
     });
 
@@ -209,7 +303,7 @@ export async function createRealtimeGame({
   let dbChannel = null;
   if (partnerId) {
     dbChannel = supabase
-      .channel(`cutuuu-game-db:${gameId}:${user.id}`)
+      .channel(`cutuuu-game-db:${gameId}:${clientId}`)
       .on(
         'postgres_changes',
         {
@@ -223,13 +317,7 @@ export async function createRealtimeGame({
           if (!row || row.feature !== stateFeatureKey) return;
           try {
             const parsed = JSON.parse(row.content);
-            if (parsed?.__event && onEvent) {
-              onEvent(parsed.__event, parsed.data, {
-                senderId: row.sender_id,
-                senderName: partnerName,
-                fromDb: true,
-              });
-            } else if (onStateSync && parsed) {
+            if (onStateSync && parsed && !parsed.__event) {
               onStateSync(parsed);
             }
           } catch {}
@@ -255,7 +343,14 @@ export async function createRealtimeGame({
       return;
     }
     if (!partnerId) {
-      showToast(`${partnerName}'s account hasn't signed up yet! Ask them to sign up on Login page 🌸`, 'info');
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          showToast(`Game link copied! Send it to ${partnerName} on WhatsApp 💌`);
+          return;
+        } catch {}
+      }
+      showToast(`Share this page link with ${partnerName} to play live! 💌`, 'info');
       return;
     }
     inviteBtn.disabled = true;
@@ -278,9 +373,6 @@ export async function createRealtimeGame({
     }, 3000);
   });
 
-  /**
-   * Broadcast an instant real-time event to partner
-   */
   async function broadcast(eventName, data = {}) {
     await channel.send({
       type: 'broadcast',
@@ -288,6 +380,7 @@ export async function createRealtimeGame({
       payload: {
         eventName,
         data,
+        clientId,
         senderId: user.id,
         senderName: myName,
         senderRole: myRole,
@@ -296,10 +389,6 @@ export async function createRealtimeGame({
     });
   }
 
-  /**
-   * Persist latest game state snapshot into shared_messages so even if partner
-   * opens later or refreshes, they get the exact latest state.
-   */
   async function saveSnapshot(stateObj) {
     if (!partnerId) return;
     await safeQuery(
@@ -312,9 +401,6 @@ export async function createRealtimeGame({
     );
   }
 
-  /**
-   * Load the latest saved snapshot between the two users
-   */
   async function loadLatestSnapshot() {
     const { data } = await safeQuery(
       supabase
@@ -335,9 +421,6 @@ export async function createRealtimeGame({
     return null;
   }
 
-  /**
-   * Save game score cleanly
-   */
   async function recordScore(gameType, score, maxScore = null, details = {}) {
     await safeQuery(
       supabase.from('game_scores').insert({
@@ -356,13 +439,15 @@ export async function createRealtimeGame({
   });
 
   return {
-    myName,
-    myRole,
-    myAvatar,
+    clientId,
+    get myName() { return myName; },
+    get myRole() { return myRole; },
+    get myAvatar() { return myAvatar; },
     partnerId,
-    partnerName,
-    partnerAvatar,
+    get partnerName() { return partnerName; },
+    get partnerAvatar() { return partnerAvatar; },
     isPartnerOnline: () => partnerOnline,
+    setRole,
     broadcast,
     saveSnapshot,
     loadLatestSnapshot,

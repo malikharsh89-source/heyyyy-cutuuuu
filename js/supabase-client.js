@@ -32,20 +32,21 @@ export async function getProfile(userId) {
     .from('profiles')
     .select('*')
     .eq('id', userId)
-    .single();
-  if (error) console.error('Profile fetch error:', error);
-  return data;
+    .maybeSingle();
+  if (error) console.warn('Profile fetch warning:', error.message);
+  return data || null;
 }
 
-/* ── Helper: get other user's ID ── */
+/* ── Helper: get other user's ID (safe even if >2 rows exist) ── */
 export async function getOtherUserId(myId) {
   const { data, error } = await supabase
     .from('profiles')
     .select('id')
     .neq('id', myId)
-    .single();
-  if (error) return null;
-  return data?.id;
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (error || !data?.length) return null;
+  return data[0]?.id || null;
 }
 
 /* ── Helper: log activity ── */
