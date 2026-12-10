@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Shared Dashboard 💑 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .dash-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 100%); padding: 1.5rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.4rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 2rem; }
+  /* Profile row */
+  .profiles-row { display: flex; gap: 1rem; justify-content: center; max-width: 440px; margin: 0 auto 2rem; }
+  .profile-card { background: white; border-radius: 20px; padding: 1.2rem; flex: 1; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 2px solid #fce7f3; }
+  .profile-avatar { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .profile-name { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--rose-dark); }
+  .profile-role { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .profile-online { width: 10px; height: 10px; background: #34d399; border-radius: 50%; border: 2px solid white; position: relative; display: inline-block; margin-right: 4px; }
+  .love-divider { font-size: 2rem; align-self: center; }
+  /* Stats grid */
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; max-width: 440px; margin: 0 auto 2rem; }
+  .stat-card { background: white; border-radius: 20px; padding: 1.2rem; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #fce7f3; }
+  .stat-icon { font-size: 1.8rem; margin-bottom: 0.4rem; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--rose-dark); }
+  .stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.3px; }
+  /* Days counter */
+  .days-card { background: var(--gradient-love); border-radius: 24px; padding: 1.5rem; max-width: 440px; margin: 0 auto 2rem; text-align: center; box-shadow: 0 8px 30px rgba(244,114,182,0.3); color: white; }
+  .days-num { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 700; line-height: 1; }
+  .days-label { font-size: 0.9rem; opacity: 0.9; margin-top: 0.3rem; }
+  .days-since { font-size: 0.8rem; opacity: 0.7; margin-top: 0.3rem; }
+  /* Send hug / message */
+  .quick-actions { display: flex; gap: 1rem; max-width: 440px; margin: 0 auto 2rem; }
+  .quick-btn { flex: 1; background: white; border: 2px solid #fce7f3; border-radius: 20px; padding: 1rem; text-align: center; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+  .quick-btn:hover { border-color: #f472b6; background: #fff0f5; transform: translateY(-2px); }
+  .quick-btn-emoji { font-size: 1.8rem; margin-bottom: 0.3rem; }
+  .quick-btn-label { font-size: 0.8rem; font-weight: 600; color: var(--rose-dark); }
+  /* Activity feed */
+  .activity-section { max-width: 440px; margin: 0 auto; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--rose-dark); margin-bottom: 1rem; }
+  .activity-item { background: white; border-radius: 16px; padding: 1rem 1.2rem; margin-bottom: 0.8rem; display: flex; align-items: flex-start; gap: 0.8rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid #fce7f3; }
+  .activity-emoji { font-size: 1.3rem; flex-shrink: 0; }
+  .activity-text { flex: 1; }
+  .activity-action { font-size: 0.9rem; color: var(--text-dark); margin-bottom: 0.2rem; }
+  .activity-time { font-size: 0.75rem; color: var(--text-muted); }
+  .empty-activity { text-align: center; color: var(--text-muted); font-size: 0.9rem; padding: 2rem; }
+  /* Send message */
+  .message-box { background: white; border-radius: 20px; padding: 1.2rem; max-width: 440px; margin: 0 auto 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #fce7f3; }
+  .message-textarea { width: 100%; padding: 0.8rem; border: 2px solid #fce7f3; border-radius: 12px; font-size: 0.9rem; font-family: inherit; min-height: 70px; resize: none; outline: none; color: var(--text-dark); box-sizing: border-box; }
+  .message-textarea:focus { border-color: #f472b6; }
+  .send-btn { width: 100%; background: var(--gradient-love); color: white; border: none; padding: 0.8rem; border-radius: 50px; font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-top: 0.8rem; transition: all 0.3s; }
+  .send-btn:hover { transform: translateY(-2px); }
+</style>
+</head>
+<body>
+<div class="dash-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">💑 Our Dashboard</h1>
+  <p class="page-subtitle">Our shared little universe at a glance 🌸</p>
+
+  <!-- Profile Row -->
+  <div class="profiles-row">
+    <div class="profile-card">
+      <div class="profile-avatar">👦</div>
+      <div class="profile-name">Harsh</div>
+      <div class="profile-role">❤️ Owner</div>
+    </div>
+    <div class="love-divider">❤️</div>
+    <div class="profile-card">
+      <div class="profile-avatar">👧</div>
+      <div class="profile-name">Cutuuu</div>
+      <div class="profile-role">💕 Partner</div>
+    </div>
+  </div>
+
+  <!-- Days Together -->
+  <div class="days-card">
+    <div class="days-num" id="daysTogether">0</div>
+    <div class="days-label">days together 💕</div>
+    <div class="days-since" id="daysSince">Since 05 November 2024</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">🤗</div><div class="stat-num" id="statHugs">0</div><div class="stat-label">Hugs Sent</div></div>
+    <div class="stat-card"><div class="stat-icon">🎟️</div><div class="stat-num" id="statCoupons">0</div><div class="stat-label">Coupons Used</div></div>
+    <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-num" id="statDiary">0</div><div class="stat-label">Diary Entries</div></div>
+    <div class="stat-card"><div class="stat-icon">🌸</div><div class="stat-num" id="statGarden">0</div><div class="stat-label">Flowers Grown</div></div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <div class="quick-btn" onclick="sendQuickHug()">
+      <div class="quick-btn-emoji">🤗</div>
+      <div class="quick-btn-label">Send a Hug</div>
+    </div>
+    <div class="quick-btn" onclick="document.getElementById('msgSection').scrollIntoView({behavior:'smooth'})">
+      <div class="quick-btn-emoji">💌</div>
+      <div class="quick-btn-label">Send Message</div>
+    </div>
+    <div class="quick-btn" onclick="window.location.href='../love/fortune.html'">
+      <div class="quick-btn-emoji">🔮</div>
+      <div class="quick-btn-label">Today's Fortune</div>
+    </div>
+  </div>
+
+  <!-- Send Message -->
+  <div class="message-box" id="msgSection">
+    <div style="font-weight:700;color:var(--rose-dark);margin-bottom:0.8rem;font-size:0.95rem">💌 Send a sweet message</div>
+    <textarea class="message-textarea" id="messageInput" placeholder="Type something sweet for the other person... 🌸"></textarea>
+    <button class="send-btn" onclick="sendMessage()">Send 💕</button>
+  </div>
+
+  <!-- Activity Feed -->
+  <div class="activity-section">
+    <h2 class="section-title">📋 Recent Activity</h2>
+    <div id="activityFeed"><div class="empty-activity">Loading activity...</div></div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, getCurrentUser, showToast, getOtherUserId, sendNotification, logActivity } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+let currentUser = null;
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  calcDaysTogether();
+  loadStats();
+  loadActivity();
+}
+
+function calcDaysTogether() {
+  const start = new Date('2024-11-05');
+  const now = new Date();
+  const days = Math.floor((now - start) / 86400000);
+  document.getElementById('daysTogether').textContent = days;
+  document.getElementById('daysSince').textContent = `Since 05 November 2024 ❤️`;
+}
+
+async function loadStats() {
+  try {
+    const [hugs, coupons, diary, garden] = await Promise.allSettled([
+      supabase.from('hug_requests').select('id', { count: 'exact', head: true }).eq('sender_id', currentUser.id),
+      supabase.from('coupon_redemptions').select('id', { count: 'exact', head: true }).eq('redeemed_by', currentUser.id),
+      supabase.from('diary_entries').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
+      supabase.from('garden_state').select('total_planted').eq('user_id', currentUser.id).maybeSingle()
+    ]);
+    if (hugs.status === 'fulfilled' && hugs.value.count !== null) document.getElementById('statHugs').textContent = hugs.value.count;
+    if (coupons.status === 'fulfilled' && coupons.value.count !== null) document.getElementById('statCoupons').textContent = coupons.value.count;
+    if (diary.status === 'fulfilled' && diary.value.count !== null) document.getElementById('statDiary').textContent = diary.value.count;
+    if (garden.status === 'fulfilled' && garden.value.data) document.getElementById('statGarden').textContent = garden.value.data.total_planted || 0;
+  } catch {}
+}
+
+async function loadActivity() {
+  const feedEl = document.getElementById('activityFeed');
+  try {
+    const { data } = await supabase.from('activity_feed').select('*').order('created_at', { ascending: false }).limit(15);
+    if (!data || !data.length) { feedEl.innerHTML = '<div class="empty-activity">No activity yet — start exploring the universe! 🌸</div>'; return; }
+    feedEl.innerHTML = data.map(a => `
+      <div class="activity-item">
+        <div class="activity-emoji">${getActivityEmoji(a.action_type || a.action)}</div>
+        <div class="activity-text">
+          <div class="activity-action">${escHtml(a.action_label || a.description || a.action_type)}</div>
+          <div class="activity-time">${formatTime(a.created_at)}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch {
+    feedEl.innerHTML = '<div class="empty-activity">Activity will appear here as you explore! 🌸</div>';
+  }
+}
+
+function getActivityEmoji(action) {
+  const map = { hug_sent: '🤗', coupon_redeemed: '🎟️', diary_created: '📝', memory_added: '📸', wish_discovered: '⭐', reason_revealed: '❤️', capsule_created: '⏳', garden_planted: '🌱', mood_set: '😊', message_sent: '💌' };
+  return map[action] || '✨';
+}
+
+function formatTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const diff = Date.now() - d.getTime();
+  if (diff < 60000) return 'Just now';
+  if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+window.sendQuickHug = async function() {
+  try {
+    const otherId = await getOtherUserId(currentUser.id);
+    if (!otherId) { showToast('Partner not connected yet 💫'); return; }
+    await supabase.from('hug_requests').insert({ sender_id: currentUser.id, recipient_id: otherId, message: 'Sending you a warm hug! 🤗💕' });
+    await sendNotification(otherId, currentUser.id, 'hug', '🤗 Virtual Hug!', 'You just received a warm virtual hug! 💕');
+    await logActivity(currentUser.id, 'hug_sent', 'Sent a virtual hug 🤗');
+    showToast('Hug sent! 🤗💕');
+    loadActivity();
+  } catch { showToast('Could not send hug right now 😔'); }
+};
+
+window.sendMessage = async function() {
+  const msg = document.getElementById('messageInput').value.trim();
+  if (!msg) { showToast('Type something sweet first 💌'); return; }
+  try {
+    const otherId = await getOtherUserId(currentUser.id);
+    if (!otherId) { showToast('Partner not connected yet 💫'); return; }
+    await supabase.from('shared_messages').insert({ sender_id: currentUser.id, recipient_id: otherId, feature: 'dashboard', content: msg });
+    await sendNotification(otherId, currentUser.id, 'message', '💌 New Message', msg.substring(0, 100));
+    await logActivity(currentUser.id, 'message_sent', 'Sent a sweet message 💌');
+    document.getElementById('messageInput').value = '';
+    showToast('Message sent! 💌✨');
+    loadActivity();
+  } catch { showToast('Could not send message right now 😔'); }
+};
+
+init();
+</script>
+</body>
+</html>
