@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Love Garden 🌸 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .garden-page { min-height: 100vh; background: linear-gradient(180deg, #87ceeb 0%, #98d8c8 30%, #90ee90 60%, #228b22 100%); padding: 1.5rem; display: flex; flex-direction: column; align-items: center; }
+  .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; color: rgba(255,255,255,0.9); text-decoration: none; font-size: 0.9rem; margin-bottom: 1.5rem; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.3); margin-bottom: 0.4rem; text-align: center; }
+  .page-subtitle { color: rgba(255,255,255,0.9); text-align: center; font-size: 0.9rem; margin-bottom: 2rem; }
+  /* Garden area */
+  .garden-area { background: linear-gradient(to bottom, rgba(144,238,144,0.3), rgba(34,139,34,0.4)); border-radius: 24px; padding: 2rem 1.5rem; width: 100%; max-width: 440px; min-height: 280px; position: relative; border: 2px solid rgba(255,255,255,0.3); backdrop-filter: blur(5px); margin-bottom: 1.5rem; }
+  .garden-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .plant-slot { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; cursor: pointer; transition: transform 0.2s; }
+  .plant-slot:hover { transform: scale(1.1); }
+  .plant-emoji { font-size: 2.2rem; transition: all 0.3s; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+  .plant-stage-label { font-size: 0.6rem; color: rgba(255,255,255,0.8); font-weight: 600; letter-spacing: 0.5px; text-align: center; }
+  /* Stats */
+  .garden-stats { display: flex; gap: 1rem; justify-content: center; width: 100%; max-width: 440px; margin-bottom: 1.5rem; }
+  .stat-card { background: rgba(255,255,255,0.85); border-radius: 16px; padding: 0.8rem 1.2rem; text-align: center; flex: 1; backdrop-filter: blur(10px); }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #16a34a; }
+  .stat-label { font-size: 0.7rem; color: #6b7280; font-weight: 600; letter-spacing: 0.5px; }
+  /* Actions */
+  .garden-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; width: 100%; max-width: 440px; margin-bottom: 1.5rem; }
+  .garden-btn { padding: 0.8rem 1.4rem; border-radius: 50px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+  .btn-plant { background: linear-gradient(135deg, #34d399, #10b981); color: white; }
+  .btn-water { background: linear-gradient(135deg, #60a5fa, #3b82f6); color: white; }
+  .btn-garden { background: rgba(255,255,255,0.9); color: #16a34a; }
+  .garden-btn:hover { transform: translateY(-2px); }
+  /* Message */
+  .garden-message { background: rgba(255,255,255,0.85); border-radius: 16px; padding: 1rem 1.2rem; width: 100%; max-width: 440px; text-align: center; backdrop-filter: blur(10px); font-size: 0.9rem; color: #374151; min-height: 56px; display: flex; align-items: center; justify-content: center; }
+  /* Growth stages */
+  .growth-legend { background: rgba(255,255,255,0.7); border-radius: 16px; padding: 1rem; width: 100%; max-width: 440px; backdrop-filter: blur(5px); }
+  .legend-title { font-weight: 700; font-size: 0.8rem; color: #374151; margin-bottom: 0.6rem; text-align: center; }
+  .legend-items { display: flex; justify-content: space-around; }
+  .legend-item { text-align: center; }
+  .legend-emoji { font-size: 1.4rem; }
+  .legend-name { font-size: 0.6rem; color: #6b7280; }
+</style>
+</head>
+<body>
+<div class="garden-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">🌸 Love Garden</h1>
+  <p class="page-subtitle">Plant flowers, water them with love, watch them bloom 💕</p>
+
+  <div class="garden-stats">
+    <div class="stat-card">
+      <div class="stat-num" id="totalPlants">0</div>
+      <div class="stat-label">PLANTED</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="bloomedPlants">0</div>
+      <div class="stat-label">BLOOMED 🌸</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="waterCount">0</div>
+      <div class="stat-label">WATERS 💧</div>
+    </div>
+  </div>
+
+  <div class="garden-area">
+    <div class="garden-grid" id="gardenGrid"></div>
+  </div>
+
+  <div class="garden-actions">
+    <button class="garden-btn btn-plant" onclick="plantFlower()">🌱 Plant</button>
+    <button class="garden-btn btn-water" onclick="waterAll()">💧 Water All</button>
+    <button class="garden-btn btn-garden" onclick="showMessage()">💌 Message</button>
+  </div>
+
+  <div class="garden-message" id="gardenMessage">Tap "Plant" to start your love garden! Each flower grows with every watering 🌸</div>
+
+  <div style="height:1.5rem"></div>
+  <div class="growth-legend">
+    <div class="legend-title">🌿 Growth Stages</div>
+    <div class="legend-items">
+      <div class="legend-item"><div class="legend-emoji">🌱</div><div class="legend-name">Seed</div></div>
+      <div class="legend-item"><div class="legend-emoji">🌿</div><div class="legend-name">Sprout</div></div>
+      <div class="legend-item"><div class="legend-emoji">🌼</div><div class="legend-name">Bud</div></div>
+      <div class="legend-item"><div class="legend-emoji">🌸</div><div class="legend-name">Bloom</div></div>
+      <div class="legend-item"><div class="legend-emoji">🌺</div><div class="legend-name">Full Bloom</div></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, getCurrentUser, showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+const STAGES = ['🌱', '🌿', '🌼', '🌸', '🌺'];
+const STAGE_NAMES = ['Seed', 'Sprout', 'Bud', 'Bloom', 'Full Bloom'];
+const MESSAGES = [
+  'Every flower in this garden represents a moment of our love blooming! 🌸',
+  'You make everything grow more beautiful just by existing. 🌺',
+  'Our love is like this garden — it grows more beautiful with every day. 💕',
+  'Each bloom is a "thank you" for all the love you give. 🌼',
+  'Watered with care, grown with love — just like us! 🌿',
+  'Your smile is the sunshine that makes this garden grow. ☀️🌸',
+  'A garden is at its most beautiful when tended with love. 💝'
+];
+
+const MAX_SLOTS = 8;
+let currentUser = null;
+let garden = [];
+let totalWaters = 0;
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  loadGarden();
+}
+
+async function loadGarden() {
+  try {
+    const { data, error } = await supabase.from('garden_state').select('*').eq('user_id', currentUser.id).maybeSingle();
+    if (error) throw error;
+    if (data) {
+      garden = Array.isArray(data.flowers) ? data.flowers : [];
+      totalWaters = data.total_watered || 0;
+    }
+  } catch {
+    garden = JSON.parse(localStorage.getItem('garden') || '[]');
+    totalWaters = parseInt(localStorage.getItem('garden_waters') || '0');
+  }
+  renderGarden();
+}
+
+async function persistGarden() {
+  localStorage.setItem('garden', JSON.stringify(garden));
+  localStorage.setItem('garden_waters', String(totalWaters));
+  try {
+    await supabase.from('garden_state').upsert({
+      user_id: currentUser.id,
+      flowers: garden,
+      total_planted: garden.length,
+      total_watered: totalWaters,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+  } catch {}
+}
+
+function renderGarden() {
+  const grid = document.getElementById('gardenGrid');
+  const slots = Array.from({ length: MAX_SLOTS }, (_, i) => garden[i] || null);
+  grid.innerHTML = slots.map((plant, i) => plant
+    ? `<div class="plant-slot" onclick="waterPlant(${i})" title="Tap to water!">
+        <div class="plant-emoji">${STAGES[plant.stage]}</div>
+        <div class="plant-stage-label">${STAGE_NAMES[plant.stage]}</div>
+      </div>`
+    : `<div class="plant-slot" style="opacity:0.3;cursor:default">
+        <div class="plant-emoji">🕳️</div>
+        <div class="plant-stage-label">Empty</div>
+      </div>`
+  ).join('');
+
+  const total = garden.length;
+  const bloomed = garden.filter(p => p.stage >= 3).length;
+  document.getElementById('totalPlants').textContent = total;
+  document.getElementById('bloomedPlants').textContent = bloomed;
+  document.getElementById('waterCount').textContent = totalWaters;
+}
+
+window.plantFlower = async function() {
+  if (garden.length >= MAX_SLOTS) { showToast('Garden is full! Water them to help them bloom 🌸'); return; }
+  const newPlant = { id: 'f_' + Date.now(), stage: 0, plantedAt: new Date().toISOString(), lastWatered: null, water_count: 0 };
+  garden.push(newPlant);
+  await persistGarden();
+  showToast('🌱 A new flower is planted with love!');
+  document.getElementById('gardenMessage').textContent = 'New flower planted! Water it daily to watch it grow into something beautiful 🌸';
+  renderGarden();
+};
+
+window.waterPlant = async function(slotIndex) {
+  const plant = garden[slotIndex];
+  if (!plant) return;
+  if (plant.stage >= STAGES.length - 1) { showToast('This flower is in full bloom! 🌺💕'); return; }
+  plant.stage = Math.min(plant.stage + 1, STAGES.length - 1);
+  plant.lastWatered = new Date().toISOString();
+  plant.water_count = (plant.water_count || 0) + 1;
+  totalWaters++;
+  await persistGarden();
+  const messages = plant.stage === 1 ? '🌿 It\'s sprouting!' : plant.stage === 2 ? '🌼 A bud is forming!' : plant.stage === 3 ? '🌸 It\'s blooming! Beautiful!' : '🌺 Full bloom! This flower is as beautiful as you!';
+  showToast(messages);
+  document.getElementById('gardenMessage').textContent = messages;
+  renderGarden();
+};
+
+window.waterAll = async function() {
+  if (!garden.length) { showToast('Plant some flowers first 🌱'); return; }
+  let grew = 0;
+  garden.forEach(p => { if (p.stage < STAGES.length - 1) { p.stage++; p.lastWatered = new Date().toISOString(); p.water_count = (p.water_count||0)+1; grew++; totalWaters++; } });
+  await persistGarden();
+  showToast(grew ? `💧 Watered ${grew} flowers!` : '🌺 All flowers are in full bloom!');
+  document.getElementById('gardenMessage').textContent = grew ? `${grew} flowers watered with love! 💧🌸` : 'All flowers are in full bloom — just like our love! 🌺';
+  renderGarden();
+};
+
+window.showMessage = function() {
+  const msg = MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
+  document.getElementById('gardenMessage').textContent = msg;
+};
+
+init();
+</script>
+</body>
+</html>

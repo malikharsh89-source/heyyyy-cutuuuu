@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Our Little Teddy 🧸 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .teddy-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 100%); display: flex; flex-direction: column; align-items: center; padding: 1.5rem; }
+  .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.4rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  /* Teddy display */
+  .teddy-display { background: white; border-radius: 28px; padding: 2rem; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 8px 40px rgba(244,114,182,0.15); border: 2px solid #fce7f3; margin-bottom: 1.5rem; }
+  .teddy-emoji { font-size: 7rem; margin-bottom: 0.5rem; display: block; transition: all 0.3s; cursor: pointer; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1)); }
+  .teddy-emoji.bounce { animation: teddy-bounce 0.5s ease; }
+  @keyframes teddy-bounce { 0%,100%{transform:scale(1)} 25%{transform:scale(1.2) rotate(-5deg)} 75%{transform:scale(1.2) rotate(5deg)} }
+  .teddy-name { font-family: 'Dancing Script', cursive; font-size: 1.6rem; color: var(--rose-dark); margin-bottom: 0.4rem; }
+  .teddy-reaction { font-size: 1rem; color: var(--text-muted); min-height: 24px; margin-bottom: 1rem; font-style: italic; }
+  /* Stats bars */
+  .stat-row { margin-bottom: 0.8rem; text-align: left; }
+  .stat-header { display: flex; justify-content: space-between; margin-bottom: 0.3rem; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+  .stat-bar { height: 10px; background: #fce7f3; border-radius: 20px; overflow: hidden; }
+  .stat-fill { height: 100%; border-radius: 20px; transition: width 0.6s ease; }
+  .fill-happy { background: linear-gradient(135deg, #f472b6, #ec4899); }
+  .fill-energy { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+  /* Actions */
+  .teddy-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; width: 100%; max-width: 380px; margin-bottom: 1.5rem; }
+  .action-btn { background: white; border: 2px solid #fce7f3; border-radius: 16px; padding: 0.8rem 0.5rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .action-btn:hover { border-color: #f472b6; background: #fff0f5; transform: translateY(-2px); }
+  .action-btn:active { transform: scale(0.96); }
+  .action-emoji { font-size: 1.8rem; }
+  .action-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+  /* Mood card */
+  .mood-card { background: white; border-radius: 20px; padding: 1.2rem; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #fce7f3; }
+  .mood-title { font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: var(--rose); font-weight: 700; margin-bottom: 0.5rem; }
+  .mood-text { color: var(--text-dark); font-size: 0.9rem; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="teddy-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">🧸 Our Little Teddy</h1>
+  <p class="page-subtitle">Take care of our bear! 💕</p>
+
+  <div class="teddy-display">
+    <span class="teddy-emoji" id="teddyEmoji" onclick="patTeddy()">🧸</span>
+    <div class="teddy-name">Cinnamon 🍂</div>
+    <div class="teddy-reaction" id="teddyReaction">Waiting for some love...</div>
+    <div class="stat-row">
+      <div class="stat-header"><span>😊 Happiness</span><span id="happinessVal">50%</span></div>
+      <div class="stat-bar"><div class="stat-fill fill-happy" id="happinessBar" style="width:50%"></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-header"><span>⚡ Energy</span><span id="energyVal">70%</span></div>
+      <div class="stat-bar"><div class="stat-fill fill-energy" id="energyBar" style="width:70%"></div></div>
+    </div>
+  </div>
+
+  <div class="teddy-actions">
+    <button class="action-btn" onclick="teddyAction('hug')"><div class="action-emoji">🤗</div><div class="action-label">Hug</div></button>
+    <button class="action-btn" onclick="teddyAction('feed')"><div class="action-emoji">🍯</div><div class="action-label">Feed</div></button>
+    <button class="action-btn" onclick="teddyAction('play')"><div class="action-emoji">🎀</div><div class="action-label">Play</div></button>
+    <button class="action-btn" onclick="teddyAction('pat')"><div class="action-emoji">✋</div><div class="action-label">Pat</div></button>
+    <button class="action-btn" onclick="teddyAction('sleep')"><div class="action-emoji">😴</div><div class="action-label">Sleep</div></button>
+    <button class="action-btn" onclick="teddyAction('kiss')"><div class="action-emoji">💋</div><div class="action-label">Kiss</div></button>
+  </div>
+
+  <div class="mood-card">
+    <div class="mood-title">🎀 Cinnamon says...</div>
+    <div class="mood-text" id="moodText">Tap on me or use the action buttons to interact!</div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, getCurrentUser, showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+const ACTIONS = {
+  hug: { emojis: ['🤗🧸','🥺🧸','😊🧸'], reactions: ['Cinnamon gives you the warmest hug back! 🤗', 'Cinnamon is so happy to be hugged by you! 💕', 'Cinnamon snuggles closer! 🧸'], happiness: 20, energy: 5, teddy: '🧸💕' },
+  feed: { emojis: ['😋🍯','🤤🍯','😊🍯'], reactions: ['Mmm, honey! Cinnamon loves it! 🍯', 'Cinnamon munches happily! 😋', 'So yummy! Cinnamon is full and happy! ✨'], happiness: 10, energy: 30, teddy: '🧸' },
+  play: { emojis: ['🎉🧸','🎀🧸','🎊🧸'], reactions: ['Cinnamon does a little happy dance! 🎉', 'Cinnamon loves playing with you! 🎀', 'Wheee! So much fun! 🎊'], happiness: 25, energy: -15, teddy: '🧸✨' },
+  pat: { emojis: ['😊🧸','🥰🧸','☺️🧸'], reactions: ['Pat pat pat... Cinnamon purrs softly 🥰', 'Cinnamon leans into your gentle hand 😊', 'The softest pats from the kindest person 💕'], happiness: 15, energy: 10, teddy: '🧸' },
+  sleep: { emojis: ['😴🧸','💤🧸','🌙🧸'], reactions: ['Zzz... Cinnamon is napping peacefully 😴', 'Sweet dreams, little bear 💤', 'Cinnamon sleeps with a smile 🌙'], happiness: 5, energy: 40, teddy: '😴🧸' },
+  kiss: { emojis: ['😘🧸','💋🧸','🥰🧸'], reactions: ['Cinnamon blushes! 😘💕', 'The sweetest kiss from the sweetest person! 💋', 'Cinnamon is overjoyed! 🥰'], happiness: 30, energy: 5, teddy: '🧸💋' }
+};
+
+let currentUser = null;
+let state = { happiness: 50, energy: 70 };
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  loadState();
+}
+
+async function loadState() {
+  try {
+    const { data } = await supabase.from('teddy_state').select('*').eq('user_id', currentUser.id).single();
+    if (data) state = { happiness: data.happiness, energy: data.energy };
+  } catch {
+    const saved = localStorage.getItem('teddy_state');
+    if (saved) state = JSON.parse(saved);
+  }
+  updateDisplay();
+}
+
+function updateDisplay() {
+  state.happiness = Math.max(0, Math.min(100, state.happiness));
+  state.energy = Math.max(0, Math.min(100, state.energy));
+  document.getElementById('happinessBar').style.width = state.happiness + '%';
+  document.getElementById('happinessVal').textContent = state.happiness + '%';
+  document.getElementById('energyBar').style.width = state.energy + '%';
+  document.getElementById('energyVal').textContent = state.energy + '%';
+  // Mood text
+  if (state.happiness >= 80) document.getElementById('moodText').textContent = 'I am SO happy right now! You take such good care of me! 🌟💕';
+  else if (state.happiness >= 60) document.getElementById('moodText').textContent = 'I am happy and content. Life is good with you! 😊';
+  else if (state.happiness >= 40) document.getElementById('moodText').textContent = 'I could use some cuddles and love! Hug me? 🧸';
+  else document.getElementById('moodText').textContent = 'I miss you... please give me some attention! 🥺';
+}
+
+async function saveState() {
+  localStorage.setItem('teddy_state', JSON.stringify(state));
+  try {
+    await supabase.from('teddy_state').upsert({ user_id: currentUser.id, happiness: state.happiness, energy: state.energy, updated_at: new Date().toISOString() });
+  } catch {}
+}
+
+window.teddyAction = function(action) {
+  const a = ACTIONS[action];
+  const idx = Math.floor(Math.random() * a.reactions.length);
+  state.happiness += a.happiness;
+  state.energy += a.energy;
+  updateDisplay();
+  saveState();
+  document.getElementById('teddyReaction').textContent = a.reactions[idx];
+  document.getElementById('teddyEmoji').textContent = a.teddy;
+  document.getElementById('teddyEmoji').classList.add('bounce');
+  setTimeout(() => {
+    document.getElementById('teddyEmoji').classList.remove('bounce');
+    document.getElementById('teddyEmoji').textContent = '🧸';
+  }, 600);
+  document.getElementById('moodText').textContent = a.reactions[idx];
+};
+
+window.patTeddy = function() { window.teddyAction('pat'); };
+
+init();
+</script>
+</body>
+</html>
