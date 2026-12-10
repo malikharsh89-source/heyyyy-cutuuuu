@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Time Capsule ⏳ — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .capsule-page { min-height: 100vh; background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 50%, #1a0a2e 100%); padding: 1.5rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: #e8c5ff; text-align: center; margin-bottom: 0.4rem; text-shadow: 0 0 20px rgba(200,100,255,0.4); }
+  .page-subtitle { color: rgba(255,255,255,0.5); text-align: center; font-size: 0.9rem; margin-bottom: 2rem; }
+  /* Create form */
+  .create-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border: 1px solid rgba(200,150,255,0.3); border-radius: 24px; padding: 1.8rem; max-width: 440px; margin: 0 auto 2rem; }
+  .create-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: #e8c5ff; margin-bottom: 1.5rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label { display: block; font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 0.4rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .form-input, .form-textarea { width: 100%; padding: 0.8rem 1rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(200,150,255,0.3); border-radius: 12px; color: white; font-size: 0.95rem; font-family: inherit; outline: none; transition: border-color 0.3s; box-sizing: border-box; }
+  .form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.3); }
+  .form-input:focus, .form-textarea:focus { border-color: rgba(200,150,255,0.7); background: rgba(255,255,255,0.15); }
+  .form-textarea { min-height: 100px; resize: vertical; }
+  .form-input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.6; }
+  .create-btn { width: 100%; background: linear-gradient(135deg, #9333ea, #7c3aed); color: white; border: none; padding: 1rem; border-radius: 50px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 20px rgba(147,51,234,0.4); }
+  .create-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(147,51,234,0.5); }
+  /* Capsule list */
+  .capsules-list { max-width: 440px; margin: 0 auto; }
+  .section-heading { color: rgba(255,255,255,0.6); font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 1rem; font-weight: 600; }
+  .capsule-item { background: rgba(255,255,255,0.08); backdrop-filter: blur(10px); border: 1px solid rgba(200,150,255,0.2); border-radius: 20px; padding: 1.3rem; margin-bottom: 1rem; cursor: pointer; transition: all 0.3s; }
+  .capsule-item:hover { background: rgba(255,255,255,0.12); border-color: rgba(200,150,255,0.4); }
+  .capsule-item.locked { opacity: 0.8; }
+  .capsule-item.unlocked { border-color: rgba(100,220,150,0.4); background: rgba(100,220,150,0.08); }
+  .capsule-header { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.6rem; }
+  .capsule-lock { font-size: 1.5rem; }
+  .capsule-title { font-family: 'Playfair Display', serif; color: #e8c5ff; font-size: 1rem; }
+  .capsule-date { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 0.2rem; }
+  .countdown-timer { font-size: 0.8rem; color: rgba(200,150,255,0.8); font-family: monospace; letter-spacing: 0.5px; }
+  .unlocked-label { font-size: 0.75rem; color: #34d399; font-weight: 600; }
+  /* Reveal modal */
+  .reveal-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; padding: 1.5rem; }
+  .reveal-modal.active { display: flex; }
+  .reveal-box { background: linear-gradient(135deg, #1a0a2e, #2d1b4e); border: 1px solid rgba(200,150,255,0.4); border-radius: 28px; padding: 2.5rem 2rem; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .reveal-emoji { font-size: 3.5rem; margin-bottom: 1rem; }
+  .reveal-capsule-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #e8c5ff; margin-bottom: 1.2rem; }
+  .reveal-content { font-family: 'Lora', serif; font-size: 1rem; color: rgba(255,255,255,0.9); line-height: 1.8; text-align: left; background: rgba(255,255,255,0.05); border-radius: 16px; padding: 1.2rem; margin-bottom: 1.5rem; white-space: pre-wrap; }
+  .reveal-close { background: linear-gradient(135deg, #9333ea, #7c3aed); color: white; border: none; padding: 0.9rem 2rem; border-radius: 50px; cursor: pointer; font-size: 1rem; }
+  .locked-modal-msg { color: rgba(255,255,255,0.6); font-size: 0.9rem; padding: 1rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="capsule-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">⏳ Our Time Capsule</h1>
+  <p class="page-subtitle">Write a letter to the future — it will open when the time comes 💌</p>
+
+  <div class="create-card">
+    <h2 class="create-title">✍️ Create a New Capsule</h2>
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input type="text" class="form-input" id="cTitle" placeholder="e.g. Letter to us on our anniversary...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Your Message</label>
+      <textarea class="form-textarea" id="cMessage" placeholder="Write from the heart — this letter will wait for the perfect moment to be read..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Open After (Date)</label>
+      <input type="date" class="form-input" id="cDate">
+    </div>
+    <button class="create-btn" onclick="createCapsule()">🔒 Seal the Capsule</button>
+  </div>
+
+  <div class="capsules-list" id="capsulesList">
+    <div class="section-heading">📦 Your Capsules</div>
+    <div id="capsuleItems"></div>
+  </div>
+</div>
+
+<!-- Reveal Modal -->
+<div class="reveal-modal" id="revealModal">
+  <div class="reveal-box">
+    <div class="reveal-emoji">💌</div>
+    <div class="reveal-capsule-title" id="revealTitle"></div>
+    <div class="reveal-content" id="revealContent"></div>
+    <button class="reveal-close" onclick="closeReveal()">🌟 Close</button>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, getCurrentUser, showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+let currentUser = null;
+let capsules = [];
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  // Set min date to tomorrow
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('cDate').min = tomorrow.toISOString().split('T')[0];
+  document.getElementById('cDate').value = new Date(Date.now() + 365 * 86400000).toISOString().split('T')[0];
+  await loadCapsules();
+}
+
+async function loadCapsules() {
+  try {
+    const { data, error } = await supabase.from('time_capsules').select('*').order('unlock_date', { ascending: true });
+    if (error) throw error;
+    capsules = data || [];
+  } catch {
+    capsules = JSON.parse(localStorage.getItem('time_capsules') || '[]');
+  }
+  renderCapsules();
+}
+
+function renderCapsules() {
+  const container = document.getElementById('capsuleItems');
+  if (!capsules.length) {
+    container.innerHTML = '<div style="color:rgba(255,255,255,0.4);text-align:center;padding:2rem;font-size:0.9rem">No capsules yet — write your first letter to the future! ✨</div>';
+    return;
+  }
+  const now = new Date();
+  container.innerHTML = capsules.map(c => {
+    const dateVal = c.unlock_date || c.open_date;
+    const openDate = new Date(dateVal + 'T00:00:00');
+    const isUnlocked = now >= openDate;
+    const remaining = openDate - now;
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const mins = Math.floor((remaining % 3600000) / 60000);
+    return `<div class="capsule-item${isUnlocked ? ' unlocked' : ' locked'}" onclick="openCapsule('${c.id}')">
+      <div class="capsule-header">
+        <div class="capsule-lock">${isUnlocked ? '🔓' : '🔒'}</div>
+        <div>
+          <div class="capsule-title">${escHtml(c.title)}</div>
+          <div class="capsule-date">Opens: ${openDate.toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' })}</div>
+        </div>
+      </div>
+      ${isUnlocked
+        ? '<div class="unlocked-label">✅ Ready to open!</div>'
+        : `<div class="countdown-timer">⏳ ${days}d ${hours}h ${mins}m remaining</div>`
+      }
+    </div>`;
+  }).join('');
+}
+
+window.createCapsule = async function() {
+  const title = document.getElementById('cTitle').value.trim();
+  const message = document.getElementById('cMessage').value.trim();
+  const date = document.getElementById('cDate').value;
+  if (!title) { showToast('Please add a title 📝'); return; }
+  if (!message) { showToast('Please write a message 💌'); return; }
+  if (!date) { showToast('Please choose when to open it 📅'); return; }
+  if (new Date(date) <= new Date()) { showToast('Please choose a future date ⏳'); return; }
+  const capsule = { title, message, unlock_date: date, created_by: currentUser.id };
+  try {
+    const { data, error } = await supabase.from('time_capsules').insert(capsule).select().single();
+    if (error) throw error;
+    if (data) capsules.push(data);
+  } catch {
+    capsule.id = 'local_' + Date.now();
+    capsules.push(capsule);
+    localStorage.setItem('time_capsules', JSON.stringify(capsules));
+  }
+  document.getElementById('cTitle').value = '';
+  document.getElementById('cMessage').value = '';
+  showToast('💌 Capsule sealed! It will open on ' + new Date(date).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' }));
+  renderCapsules();
+};
+
+window.openCapsule = function(id) {
+  const capsule = capsules.find(c => c.id === id || String(c.id) === String(id));
+  if (!capsule) return;
+  const dateVal = capsule.unlock_date || capsule.open_date;
+  const isUnlocked = new Date() >= new Date(dateVal + 'T00:00:00');
+  if (!isUnlocked) {
+    const openDate = new Date(dateVal + 'T00:00:00');
+    const days = Math.ceil((openDate - new Date()) / 86400000);
+    document.getElementById('revealTitle').textContent = '🔒 ' + capsule.title;
+    document.getElementById('revealContent').textContent = `This capsule is still sealed.\n\nIt will open in ${days} day${days !== 1 ? 's' : ''} — on ${openDate.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}.\n\nSomething beautiful is waiting for you. 💫`;
+    document.getElementById('revealModal').classList.add('active');
+    return;
+  }
+  document.getElementById('revealTitle').textContent = '💌 ' + capsule.title;
+  document.getElementById('revealContent').textContent = capsule.message;
+  document.getElementById('revealModal').classList.add('active');
+};
+
+window.closeReveal = function() { document.getElementById('revealModal').classList.remove('active'); };
+document.getElementById('revealModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeReveal(); });
+
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+init();
+</script>
+</body>
+</html>

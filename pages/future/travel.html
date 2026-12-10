@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Dream Travel Map 🌍 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .travel-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 100%); padding: 1.5rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.4rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  /* Stats */
+  .travel-stats { display: flex; gap: 0.8rem; justify-content: center; max-width: 440px; margin: 0 auto 1.5rem; }
+  .stat-pill { background: white; border-radius: 20px; padding: 0.6rem 1rem; text-align: center; flex: 1; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border: 1px solid #fce7f3; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--rose-dark); }
+  .stat-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  /* Filter tabs */
+  .filter-tabs { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .filter-tab { padding: 0.5rem 1rem; border-radius: 20px; border: 2px solid #fce7f3; background: white; cursor: pointer; font-size: 0.8rem; color: var(--text-muted); transition: all 0.2s; }
+  .filter-tab.active { background: var(--gradient-love); color: white; border-color: transparent; font-weight: 600; }
+  /* Add button */
+  .add-btn { background: var(--gradient-love); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 50px; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; margin: 0 auto 2rem; box-shadow: var(--shadow-md); transition: all 0.3s; }
+  .add-btn:hover { transform: translateY(-2px); }
+  /* Destination cards */
+  .destinations-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; max-width: 440px; margin: 0 auto; }
+  @media (min-width: 500px) { .destinations-grid { grid-template-columns: repeat(2, 1fr); } }
+  .dest-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #fce7f3; transition: all 0.3s; }
+  .dest-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+  .dest-flag { width: 100%; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+  .dest-body { padding: 1rem; }
+  .dest-status { display: inline-block; font-size: 0.65rem; padding: 0.2rem 0.6rem; border-radius: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .status-dream { background: #fce7f3; color: #be185d; }
+  .status-planned { background: #fef9c3; color: #a16207; }
+  .status-visited { background: #dcfce7; color: #16a34a; }
+  .dest-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--rose-dark); margin-bottom: 0.4rem; }
+  .dest-note { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; margin-bottom: 0.8rem; }
+  .dest-actions { display: flex; gap: 0.5rem; }
+  .dest-btn { flex: 1; padding: 0.4rem; border-radius: 10px; border: none; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: all 0.2s; }
+  .btn-plan { background: rgba(251,191,36,0.15); color: #a16207; }
+  .btn-visit { background: rgba(52,211,153,0.15); color: #16a34a; }
+  .btn-del { background: rgba(244,114,182,0.1); color: #be185d; }
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-overlay.active { display: flex; }
+  .modal-box { background: white; border-radius: 24px; padding: 1.8rem; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--rose-dark); margin-bottom: 1.5rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 600; }
+  .form-input, .form-select, .form-textarea { width: 100%; padding: 0.75rem 1rem; border: 2px solid #fce7f3; border-radius: 12px; font-size: 0.9rem; font-family: inherit; color: var(--text-dark); outline: none; transition: border-color 0.3s; box-sizing: border-box; }
+  .form-input:focus, .form-textarea:focus { border-color: #f472b6; }
+  .form-textarea { min-height: 70px; resize: vertical; }
+  .modal-actions { display: flex; gap: 0.8rem; justify-content: flex-end; }
+  .btn-cancel { background: #f3f4f6; color: #6b7280; border: none; padding: 0.7rem 1.3rem; border-radius: 50px; cursor: pointer; }
+  .btn-save { background: var(--gradient-love); color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 50px; cursor: pointer; font-weight: 600; }
+  .empty-state { text-align: center; padding: 3rem; color: var(--text-muted); }
+  .empty-emoji { font-size: 3rem; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<div class="travel-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">🌍 Dream Travel Map</h1>
+  <p class="page-subtitle">Our adventures together — dreamed, planned, and lived 💕</p>
+
+  <div class="travel-stats">
+    <div class="stat-pill"><div class="stat-num" id="countDream">0</div><div class="stat-label">🌙 Dreaming</div></div>
+    <div class="stat-pill"><div class="stat-num" id="countPlanned">0</div><div class="stat-label">📅 Planned</div></div>
+    <div class="stat-pill"><div class="stat-num" id="countVisited">0</div><div class="stat-label">✅ Visited</div></div>
+  </div>
+
+  <div class="filter-tabs">
+    <div class="filter-tab active" data-filter="all" onclick="filterDests(this)">All 🗺️</div>
+    <div class="filter-tab" data-filter="dreaming" onclick="filterDests(this)">Dreaming 🌙</div>
+    <div class="filter-tab" data-filter="planned" onclick="filterDests(this)">Planned 📅</div>
+    <div class="filter-tab" data-filter="visited" onclick="filterDests(this)">Visited ✅</div>
+  </div>
+
+  <button class="add-btn" onclick="openModal()">+ Add Destination ✈️</button>
+
+  <div class="destinations-grid" id="destsGrid"></div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="destModal">
+  <div class="modal-box">
+    <h2 class="modal-title">✈️ Add Destination</h2>
+    <div class="form-group">
+      <label class="form-label">Destination Name *</label>
+      <input type="text" class="form-input" id="dName" placeholder="e.g. Paris, Shimla, Goa...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Flag / Photo Emoji</label>
+      <input type="text" class="form-input" id="dFlag" placeholder="e.g. 🗼🌊🏔️🌅🏖️" maxlength="4">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-select form-input" id="dStatus">
+        <option value="dreaming">🌙 Dreaming</option>
+        <option value="planned">📅 Planned</option>
+        <option value="visited">✅ Visited</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Why do we want to go?</label>
+      <textarea class="form-textarea" id="dNote" placeholder="What would make this trip magical..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveDest()">Add ✈️</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, getCurrentUser, showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+const DEFAULT_DESTS = [
+  { name: 'Shimla', description: '🏔️', status: 'dreaming', notes: 'Mountains, snow, and hot chocolate together — magical!' },
+  { name: 'Goa', description: '🌊', status: 'dreaming', notes: 'Sunsets on the beach, seafood, and endless laughs.' },
+  { name: 'Manali', description: '⛰️', status: 'dreaming', notes: 'Roads lined with snow, chai stops, and adventures.' },
+  { name: 'Paris', description: '🗼', status: 'dreaming', notes: 'The city of love — because we deserve it!' }
+];
+
+let currentUser = null;
+let destinations = [];
+let currentFilter = 'all';
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  await loadDestinations();
+}
+
+async function loadDestinations() {
+  try {
+    const { data, error } = await supabase.from('travel_destinations').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    destinations = data || [];
+    if (!destinations.length) {
+      for (const d of DEFAULT_DESTS) {
+        await supabase.from('travel_destinations').insert({ ...d, added_by: currentUser.id });
+      }
+      const { data: d2 } = await supabase.from('travel_destinations').select('*').order('created_at', { ascending: false });
+      destinations = d2 || [];
+    }
+  } catch {
+    destinations = JSON.parse(localStorage.getItem('travel_dests') || JSON.stringify(DEFAULT_DESTS.map((d, i) => ({ ...d, id: 'local_' + i }))));
+  }
+  renderDestinations();
+}
+
+function renderDestinations() {
+  const grid = document.getElementById('destsGrid');
+  const filtered = currentFilter === 'all' ? destinations : destinations.filter(d => d.status === currentFilter);
+  document.getElementById('countDream').textContent = destinations.filter(d => d.status === 'dreaming' || d.status === 'dream').length;
+  document.getElementById('countPlanned').textContent = destinations.filter(d => d.status === 'planned').length;
+  document.getElementById('countVisited').textContent = destinations.filter(d => d.status === 'visited').length;
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-emoji">🗺️</div><p>No destinations here yet!</p></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(d => `
+    <div class="dest-card">
+      <div class="dest-flag" style="background:${statusBg(d.status)}">${d.description || d.flag || '🗺️'}</div>
+      <div class="dest-body">
+        <div class="dest-status status-${d.status === 'dreaming' ? 'dream' : d.status}">${statusLabel(d.status)}</div>
+        <div class="dest-name">${escHtml(d.name)}</div>
+        ${(d.notes || d.note) ? `<div class="dest-note">${escHtml(d.notes || d.note)}</div>` : ''}
+        <div class="dest-actions">
+          ${d.status !== 'planned' ? `<button class="dest-btn btn-plan" onclick="changeStatus('${d.id}','planned')">📅</button>` : ''}
+          ${d.status !== 'visited' ? `<button class="dest-btn btn-visit" onclick="changeStatus('${d.id}','visited')">✅</button>` : ''}
+          <button class="dest-btn btn-del" onclick="deleteDest('${d.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function statusBg(s) { return { dreaming: 'linear-gradient(135deg,#fce7f3,#f3e8ff)', dream: 'linear-gradient(135deg,#fce7f3,#f3e8ff)', planned: 'linear-gradient(135deg,#fef9c3,#fde68a)', visited: 'linear-gradient(135deg,#dcfce7,#bbf7d0)' }[s] || '#fce7f3'; }
+function statusLabel(s) { return { dreaming: '🌙 Dreaming', dream: '🌙 Dreaming', planned: '📅 Planned', visited: '✅ Visited' }[s] || s; }
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+window.filterDests = function(el) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = el.dataset.filter;
+  renderDestinations();
+};
+
+window.openModal = function() { document.getElementById('destModal').classList.add('active'); };
+window.closeModal = function() { document.getElementById('destModal').classList.remove('active'); };
+
+window.saveDest = async function() {
+  const name = document.getElementById('dName').value.trim();
+  if (!name) { showToast('Please enter a destination name 🗺️'); return; }
+  const dest = { name, description: document.getElementById('dFlag').value.trim() || '🗺️', status: document.getElementById('dStatus').value, notes: document.getElementById('dNote').value.trim(), added_by: currentUser.id };
+  try {
+    const { data, error } = await supabase.from('travel_destinations').insert(dest).select().single();
+    if (error) throw error;
+    if (data) destinations.unshift(data);
+    else throw new Error();
+  } catch {
+    destinations.unshift({ ...dest, id: 'local_' + Date.now() });
+    localStorage.setItem('travel_dests', JSON.stringify(destinations));
+  }
+  showToast(`✈️ ${name} added to your dream map!`);
+  closeModal();
+  document.getElementById('dName').value = ''; document.getElementById('dFlag').value = ''; document.getElementById('dNote').value = '';
+  renderDestinations();
+};
+
+window.changeStatus = async function(id, newStatus) {
+  const idx = destinations.findIndex(d => String(d.id) === String(id));
+  if (idx === -1) return;
+  destinations[idx].status = newStatus;
+  try { await supabase.from('travel_destinations').update({ status: newStatus }).eq('id', id); } catch {}
+  localStorage.setItem('travel_dests', JSON.stringify(destinations));
+  showToast(newStatus === 'visited' ? '🎉 Marked as visited! What a memory!' : '📅 Marked as planned!');
+  renderDestinations();
+};
+
+window.deleteDest = async function(id) {
+  if (!confirm('Remove this destination?')) return;
+  destinations = destinations.filter(d => String(d.id) !== String(id));
+  try { await supabase.from('travel_destinations').delete().eq('id', id); } catch {}
+  localStorage.setItem('travel_dests', JSON.stringify(destinations));
+  renderDestinations();
+};
+
+document.getElementById('destModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+init();
+</script>
+</body>
+</html>
