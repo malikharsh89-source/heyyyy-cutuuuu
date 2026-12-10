@@ -46,7 +46,7 @@
 
   <div class="teddy-display">
     <span class="teddy-emoji" id="teddyEmoji" onclick="patTeddy()">🧸</span>
-    <div class="teddy-name">Cinnamon 🍂</div>
+    <div class="teddy-name">Cutuuu 🧸</div>
     <div class="teddy-reaction" id="teddyReaction">Waiting for some love...</div>
     <div class="stat-row">
       <div class="stat-header"><span>😊 Happiness</span><span id="happinessVal">50%</span></div>
@@ -68,7 +68,7 @@
   </div>
 
   <div class="mood-card">
-    <div class="mood-title">🎀 Cinnamon says...</div>
+    <div class="mood-title">🎀 Cutuuu says...</div>
     <div class="mood-text" id="moodText">Tap on me or use the action buttons to interact!</div>
   </div>
 </div>
@@ -78,12 +78,12 @@ import { supabase, getCurrentUser, showToast } from '../../js/supabase-client.js
 import { requireAuth } from '../../js/auth.js';
 
 const ACTIONS = {
-  hug: { emojis: ['🤗🧸','🥺🧸','😊🧸'], reactions: ['Cinnamon gives you the warmest hug back! 🤗', 'Cinnamon is so happy to be hugged by you! 💕', 'Cinnamon snuggles closer! 🧸'], happiness: 20, energy: 5, teddy: '🧸💕' },
-  feed: { emojis: ['😋🍯','🤤🍯','😊🍯'], reactions: ['Mmm, honey! Cinnamon loves it! 🍯', 'Cinnamon munches happily! 😋', 'So yummy! Cinnamon is full and happy! ✨'], happiness: 10, energy: 30, teddy: '🧸' },
-  play: { emojis: ['🎉🧸','🎀🧸','🎊🧸'], reactions: ['Cinnamon does a little happy dance! 🎉', 'Cinnamon loves playing with you! 🎀', 'Wheee! So much fun! 🎊'], happiness: 25, energy: -15, teddy: '🧸✨' },
-  pat: { emojis: ['😊🧸','🥰🧸','☺️🧸'], reactions: ['Pat pat pat... Cinnamon purrs softly 🥰', 'Cinnamon leans into your gentle hand 😊', 'The softest pats from the kindest person 💕'], happiness: 15, energy: 10, teddy: '🧸' },
-  sleep: { emojis: ['😴🧸','💤🧸','🌙🧸'], reactions: ['Zzz... Cinnamon is napping peacefully 😴', 'Sweet dreams, little bear 💤', 'Cinnamon sleeps with a smile 🌙'], happiness: 5, energy: 40, teddy: '😴🧸' },
-  kiss: { emojis: ['😘🧸','💋🧸','🥰🧸'], reactions: ['Cinnamon blushes! 😘💕', 'The sweetest kiss from the sweetest person! 💋', 'Cinnamon is overjoyed! 🥰'], happiness: 30, energy: 5, teddy: '🧸💋' }
+  hug: { emojis: ['🤗🧸','🥺🧸','😊🧸'], reactions: ['Cutuuu gives you the warmest hug back! 🤗', 'Cutuuu is so happy to be hugged by you! 💕', 'Cutuuu snuggles closer! 🧸'], happiness: 20, energy: 5, teddy: '🧸💕' },
+  feed: { emojis: ['😋🍯','🤤🍯','😊🍯'], reactions: ['Mmm, honey! Cutuuu loves it! 🍯', 'Cutuuu munches happily! 😋', 'So yummy! Cutuuu is full and happy! ✨'], happiness: 10, energy: 30, teddy: '🧸' },
+  play: { emojis: ['🎉🧸','🎀🧸','🎊🧸'], reactions: ['Cutuuu does a little happy dance! 🎉', 'Cutuuu loves playing with you! 🎀', 'Wheee! So much fun! 🎊'], happiness: 25, energy: -15, teddy: '🧸✨' },
+  pat: { emojis: ['😊🧸','🥰🧸','☺️🧸'], reactions: ['Pat pat pat... Cutuuu purrs softly 🥰', 'Cutuuu leans into your gentle hand 😊', 'The softest pats from the kindest person 💕'], happiness: 15, energy: 10, teddy: '🧸' },
+  sleep: { emojis: ['😴🧸','💤🧸','🌙🧸'], reactions: ['Zzz... Cutuuu is napping peacefully 😴', 'Sweet dreams, little bear 💤', 'Cutuuu sleeps with a smile 🌙'], happiness: 5, energy: 40, teddy: '😴🧸' },
+  kiss: { emojis: ['😘🧸','💋🧸','🥰🧸'], reactions: ['Cutuuu blushes! 😘💕', 'The sweetest kiss from the sweetest person! 💋', 'Cutuuu is overjoyed! 🥰'], happiness: 30, energy: 5, teddy: '🧸💋' }
 };
 
 let currentUser = null;
