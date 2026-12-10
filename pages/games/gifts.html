@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mystery Gift Boxes 🎁 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .gifts-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 100%); padding: 1.5rem 1.2rem 3rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1rem; font-weight: 600; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.3rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 1.2rem; }
+
+  .wrap-gift-box { max-width: 440px; margin: 0 auto 1.4rem; background: white; border-radius: 20px; padding: 1rem; border: 2px solid #fce7f3; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+  .wrap-gift-title { font-size: 0.82rem; font-weight: 700; color: var(--rose-dark); margin-bottom: 0.55rem; }
+  .wrap-gift-row { display: flex; flex-direction: column; gap: 0.5rem; }
+  .wrap-gift-row input { width: 100%; padding: 0.55rem 0.85rem; border: 2px solid #fce7f3; border-radius: 12px; font-size: 0.88rem; outline: none; }
+  .wrap-gift-row input:focus { border-color: var(--rose); }
+  .wrap-gift-btn { background: var(--gradient-love); color: white; border: none; border-radius: 12px; padding: 0.6rem 1rem; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
+
+  .progress-bar-wrap { max-width: 320px; margin: 0 auto 1.5rem; }
+  .progress-bar { height: 8px; background: #fce7f3; border-radius: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--gradient-love); border-radius: 20px; transition: width 0.5s ease; }
+  .progress-label { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem; font-weight: 600; }
+
+  .gifts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; max-width: 420px; margin: 0 auto; }
+  @media (min-width: 500px) { .gifts-grid { grid-template-columns: repeat(3, 1fr); } }
+  .gift-wrap { display: flex; flex-direction: column; align-items: center; }
+  .gift-box { width: 100%; max-width: 140px; aspect-ratio: 1; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; border: 2px solid rgba(255,255,255,0.6); transition: all 0.3s; position: relative; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+  .gift-box:hover:not(.opened) { transform: translateY(-4px) scale(1.03); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+  .gift-box.opened { opacity: 0.78; cursor: pointer; }
+  .gift-box .box-emoji { font-size: 2.7rem; z-index: 1; }
+  .gift-box .box-label { font-size: 0.7rem; font-weight: 700; color: white; margin-top: 0.3rem; letter-spacing: 0.4px; text-shadow: 0 1px 3px rgba(0,0,0,0.3); z-index: 1; text-align: center; padding: 0 0.3rem; }
+  .gift-box .opened-badge { position: absolute; top: 0.4rem; right: 0.4rem; background: rgba(255,255,255,0.92); color: #16a34a; font-size: 0.65rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 10px; z-index: 2; }
+  .gift-box::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 10px; height: 100%; background: rgba(255,255,255,0.25); pointer-events: none; }
+  .gift-box::after { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 100%; height: 10px; background: rgba(255,255,255,0.25); pointer-events: none; }
+
+  .reveal-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 1.5rem; }
+  .reveal-modal.active { display: flex; animation: fade-in 0.3s ease; }
+  .reveal-box { background: white; border-radius: 28px; padding: 2.2rem 1.8rem; text-align: center; max-width: 360px; width: 100%; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+  .confetti-wrap { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 28px; }
+  .reveal-gift-emoji { font-size: 3.8rem; margin-bottom: 0.8rem; animation: gift-pop 0.6s ease backwards; }
+  @keyframes gift-pop { from{transform:scale(0) rotate(-20deg)} to{transform:scale(1) rotate(0)} }
+  .reveal-type { font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--rose); font-weight: 700; margin-bottom: 0.4rem; }
+  .reveal-title { font-family: 'Playfair Display', serif; font-size: 1.45rem; color: var(--rose-dark); margin-bottom: 0.9rem; }
+  .reveal-content { font-family: 'Lora', serif; font-size: 0.98rem; color: var(--text-dark); line-height: 1.7; margin-bottom: 1.4rem; }
+  .reveal-close { background: var(--gradient-love); color: white; border: none; padding: 0.85rem 2rem; border-radius: 50px; font-size: 0.98rem; cursor: pointer; font-weight: 600; }
+  .reset-btn { display: block; margin: 1.6rem auto 0; background: rgba(244,114,182,0.14); color: var(--rose-dark); border: none; padding: 0.65rem 1.5rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+  @keyframes fall { to { transform: translateY(400px) rotate(360deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="gifts-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">🎁 Mystery Gift Boxes</h1>
+  <p class="page-subtitle">Open surprises together OR wrap a live mystery gift for each other! 💕</p>
+
+  <div class="wrap-gift-box">
+    <div class="wrap-gift-title">🎀 Wrap & Send a Live Mystery Gift Box:</div>
+    <div class="wrap-gift-row">
+      <input type="text" id="giftTitleInput" placeholder="Gift title (e.g. Tonight's Ice Cream Treat 🍨)" maxlength="45">
+      <input type="text" id="giftMsgInput" placeholder="Sweet hidden message inside the box..." maxlength="150">
+      <button type="button" class="wrap-gift-btn" id="sendGiftBtn">🎁 Wrap & Send Live</button>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel">0 of 8 gifts discovered</div>
+  </div>
+
+  <div class="gifts-grid" id="giftsGrid"></div>
+  <button type="button" class="reset-btn" id="resetGiftsBtn">🔄 Reset Gifts</button>
+</div>
+
+<!-- Reveal Modal -->
+<div class="reveal-modal" id="revealModal">
+  <div class="reveal-box">
+    <div class="confetti-wrap" id="confettiWrap"></div>
+    <div class="reveal-gift-emoji" id="revealEmoji"></div>
+    <div class="reveal-type" id="revealType"></div>
+    <div class="reveal-title" id="revealTitle"></div>
+    <div class="reveal-content" id="revealContent"></div>
+    <button type="button" class="reveal-close" id="closeRevealBtn">💕 Thank you!</button>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+import { createRealtimeGame, safeQuery, escapeHtml } from '../../js/realtime-games.js';
+
+const BASE_GIFTS = [
+  { id: 'g1', emoji: '🎀', bg: 'linear-gradient(135deg, #f9a8d4, #f472b6)', type: 'Photo Memory', title: 'A Moment to Cherish', content: 'Open the gallery and find the photo where your smile is the brightest. That is my favourite version of you — just happy, just yourself.' },
+  { id: 'g2', emoji: '💌', bg: 'linear-gradient(135deg, #c084fc, #9333ea)', type: 'Love Letter', title: 'Words From My Heart', content: 'Cutuuu, every day I wake up grateful that the universe somehow arranged for our paths to cross. You are not just my girlfriend — you are my favourite person in the entire world.' },
+  { id: 'g3', emoji: '🧸', bg: 'linear-gradient(135deg, #fbbf24, #f59e0b)', type: 'Virtual Hug', title: 'The Warmest Hug', content: 'This gift box contains 1,000 hugs — delivered slowly, one at a time, over our lifetime together. Starting right now. 🤗💕' },
+  { id: 'g4', emoji: '🌸', bg: 'linear-gradient(135deg, #34d399, #10b981)', type: 'Compliment', title: 'You Are Extraordinary', content: 'You have this rare quality of making people feel seen and valued. It is one of the most beautiful things about you, and I notice it every single day.' },
+  { id: 'g5', emoji: '💋', bg: 'linear-gradient(135deg, #f472b6, #ec4899)', type: '1000 Kisses', title: '1000 Kisses for You', content: 'Consider this a prepaid voucher for 1000 kisses — redeemable anytime, any place, forever. There is no expiry date on love. 💋💋💋' },
+  { id: 'g6', emoji: '🎟️', bg: 'linear-gradient(135deg, #60a5fa, #3b82f6)', type: 'Date Coupon', title: 'Our Perfect Date Night', content: 'This coupon unlocks one perfect date night — your choice of everything. Where we go, what we eat, how we spend the time. All yours, planned with love.' },
+  { id: 'g7', emoji: '⭐', bg: 'linear-gradient(135deg, #a78bfa, #7c3aed)', type: 'Secret Message', title: 'What I Want You to Know', content: 'Even on days when things feel complicated between us, my love for you does not waver. It is the most constant thing in my life. You will always be safe with me.' },
+  { id: 'g8', emoji: '🌙', bg: 'linear-gradient(135deg, #f97316, #ea580c)', type: 'Big Surprise', title: 'The Final Gift', content: 'You discovered all the gifts! 🎉 The real surprise is this: everything I do, every little effort, every word — it is all because of you. You are the reason behind everything good in my life. I love you, Cutuuu. ❤️' }
+];
+
+let currentUser = null;
+let rt = null;
+let customGifts = [];
+let opened = {};
+
+function getAllGifts() {
+  return [...customGifts, ...BASE_GIFTS];
+}
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  if (!currentUser) return;
+
+  opened = JSON.parse(localStorage.getItem('gift_progress_v2') || '{}');
+
+  rt = await createRealtimeGame({
+    gameId: 'gifts',
+    gameTitle: 'Mystery Gift Boxes 🎁',
+    pagePath: 'pages/games/gifts.html',
+    user: currentUser,
+    onEvent: (eventName, data, sender) => {
+      if (eventName === 'gift_opened') {
+        opened[data.giftId] = true;
+        localStorage.setItem('gift_progress_v2', JSON.stringify(opened));
+        renderGifts();
+        updateProgress();
+        rt.showLiveBanner(`${sender.senderName} opened "${data.title}"! 🎁`);
+      } else if (eventName === 'gift_wrapped') {
+        if (!customGifts.find(g => g.id === data.gift.id)) {
+          customGifts.unshift(data.gift);
+        }
+        renderGifts();
+        updateProgress();
+        showToast(`🎁 ${sender.senderName} wrapped a mystery gift for you!`);
+      } else if (eventName === 'gifts_reset') {
+        opened = {};
+        localStorage.removeItem('gift_progress_v2');
+        renderGifts();
+        updateProgress();
+      }
+    },
+    onStateSync: (snap) => {
+      if (Array.isArray(snap?.customGifts)) customGifts = snap.customGifts;
+      if (snap?.opened) opened = { ...opened, ...snap.opened };
+      renderGifts();
+      updateProgress();
+    },
+  });
+
+  const [{ data }, latest] = await Promise.all([
+    safeQuery(supabase.from('gift_discoveries').select('gift_id').eq('user_id', currentUser.id)),
+    rt.loadLatestSnapshot(),
+  ]);
+  if (data) data.forEach(r => { opened[r.gift_id] = true; });
+  if (latest) {
+    if (Array.isArray(latest.customGifts)) customGifts = latest.customGifts;
+    if (latest.opened) opened = { ...opened, ...latest.opened };
+  }
+
+  renderGifts();
+  updateProgress();
+}
+
+function renderGifts() {
+  const all = getAllGifts();
+  const grid = document.getElementById('giftsGrid');
+  grid.innerHTML = all.map(g => `
+    <div class="gift-wrap">
+      <div class="gift-box${opened[g.id] ? ' opened' : ''}" style="background:${g.bg}" data-id="${g.id}">
+        <div class="box-emoji">${opened[g.id] ? '✅' : g.emoji}</div>
+        <div class="box-label">${opened[g.id] ? escapeHtml(g.type) : 'Tap to Open'}</div>
+        ${opened[g.id] ? '<div class="opened-badge">✓</div>' : ''}
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.gift-box').forEach(box => {
+    box.addEventListener('click', () => openGift(box.dataset.id));
+  });
+}
+
+function updateProgress() {
+  const all = getAllGifts();
+  const count = all.filter(g => opened[g.id]).length;
+  const pct = all.length ? (count / all.length) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${count} of ${all.length} gifts discovered`;
+}
+
+async function openGift(id) {
+  const gift = getAllGifts().find(g => g.id === id);
+  if (!gift) return;
+  const wasAlreadyOpened = Boolean(opened[id]);
+
+  document.getElementById('revealEmoji').textContent = gift.emoji;
+  document.getElementById('revealType').textContent = gift.type;
+  document.getElementById('revealTitle').textContent = gift.title;
+  document.getElementById('revealContent').textContent = gift.content;
+  document.getElementById('revealModal').classList.add('active');
+  launchConfetti();
+
+  if (!wasAlreadyOpened) {
+    opened[id] = true;
+    localStorage.setItem('gift_progress_v2', JSON.stringify(opened));
+    await safeQuery(supabase.from('gift_discoveries').upsert({ user_id: currentUser.id, gift_id: id, gift_type: gift.type }, { onConflict: 'user_id,gift_id' }));
+    updateProgress();
+    renderGifts();
+
+    if (rt) {
+      rt.broadcast('gift_opened', { giftId: id, title: gift.title });
+      await rt.saveSnapshot({ customGifts, opened });
+    }
+    if (getAllGifts().every(g => opened[g.id])) {
+      showToast('🎉 All gifts discovered! You are amazing!');
+    }
+  }
+}
+
+function closeReveal() {
+  document.getElementById('revealModal').classList.remove('active');
+}
+
+function launchConfetti() {
+  const wrap = document.getElementById('confettiWrap');
+  wrap.innerHTML = '';
+  const emojis = ['🎊','🎉','❤️','💕','⭐','🌸'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.cssText = `position:absolute;left:${Math.random()*100}%;top:-20px;font-size:${14+Math.random()*12}px;animation:fall ${1+Math.random()*2}s linear ${Math.random()}s forwards;pointer-events:none`;
+    wrap.appendChild(el);
+  }
+}
+
+document.getElementById('sendGiftBtn').addEventListener('click', async () => {
+  const titleEl = document.getElementById('giftTitleInput');
+  const msgEl = document.getElementById('giftMsgInput');
+  const title = titleEl.value.trim();
+  const content = msgEl.value.trim();
+  if (!title || !content) {
+    showToast('Fill both gift title and secret message! 🎀', 'info');
+    return;
+  }
+  const newGift = {
+    id: 'cg_' + Date.now(),
+    emoji: '💝',
+    bg: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+    type: `From ${rt?.myName || 'Love'}`,
+    title,
+    content,
+  };
+  customGifts.unshift(newGift);
+  titleEl.value = '';
+  msgEl.value = '';
+  renderGifts();
+  updateProgress();
+  showToast('Mystery gift wrapped & sent live! 🎁');
+
+  if (rt) {
+    rt.broadcast('gift_wrapped', { gift: newGift });
+    await rt.saveSnapshot({ customGifts, opened });
+  }
+});
+
+document.getElementById('closeRevealBtn').addEventListener('click', closeReveal);
+document.getElementById('revealModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeReveal(); });
+
+document.getElementById('resetGiftsBtn').addEventListener('click', async () => {
+  if (!confirm('Reset all gift boxes?')) return;
+  opened = {};
+  localStorage.removeItem('gift_progress_v2');
+  await safeQuery(supabase.from('gift_discoveries').delete().eq('user_id', currentUser.id));
+  renderGifts();
+  updateProgress();
+  showToast('Gift boxes reset! 🎁');
+  if (rt) {
+    rt.broadcast('gifts_reset', {});
+    await rt.saveSnapshot({ customGifts, opened: {} });
+  }
+});
+
+init();
+</script>
+</body>
+</html>

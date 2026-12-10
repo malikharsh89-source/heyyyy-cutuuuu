@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Love Battle 🎮 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .battle-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 100%); padding: 1.5rem 1.2rem 3rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1rem; font-weight: 600; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.3rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 1.2rem; }
+
+  .game-selector { display: flex; gap: 0.65rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.4rem; }
+  .game-tab { padding: 0.6rem 1.15rem; border-radius: 50px; border: 2px solid #fce7f3; background: white; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); transition: all 0.2s; }
+  .game-tab.active { background: var(--gradient-love); color: white; border-color: transparent; box-shadow: 0 4px 14px rgba(244,114,182,0.3); }
+
+  .game-panel { display: none; max-width: 440px; margin: 0 auto; }
+  .game-panel.active { display: block; }
+
+  .submode-bar { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1.2rem; }
+  .submode-pill { padding: 0.38rem 0.9rem; border-radius: 50px; border: 1.5px solid #f9a8d4; background: white; color: var(--rose-dark); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .submode-pill.active { background: #fce7f3; border-color: var(--rose); }
+
+  /* Tic Tac Toe */
+  .ttt-scores { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1rem; background: white; padding: 0.9rem 1.2rem; border-radius: 20px; border: 1.5px solid #fce7f3; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+  .score-block { text-align: center; }
+  .score-name { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.5px; }
+  .score-num { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--rose-dark); line-height: 1.2; }
+  .ttt-status { text-align: center; font-family: 'Playfair Display', serif; font-size: 1.08rem; color: var(--rose-dark); margin-bottom: 1rem; min-height: 1.6rem; font-weight: 600; }
+  .ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 290px; margin: 0 auto 1.2rem; }
+  .ttt-cell { aspect-ratio: 1; background: white; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; cursor: pointer; border: 2px solid #fce7f3; box-shadow: 0 3px 10px rgba(0,0,0,0.06); transition: all 0.2s; user-select: none; }
+  .ttt-cell:hover:not(.taken):not(.locked) { background: #fce7f3; transform: scale(1.03); }
+  .ttt-cell.taken, .ttt-cell.locked { cursor: default; }
+  .ttt-cell.winner-cell { background: linear-gradient(135deg, #fce7f3, #f3e8ff); border-color: #f472b6; transform: scale(1.04); }
+
+  /* Memory Match */
+  .match-stats { display: flex; justify-content: space-around; align-items: center; background: white; border-radius: 18px; padding: 0.75rem 1rem; margin-bottom: 1rem; border: 1.5px solid #fce7f3; font-size: 0.82rem; font-weight: 600; color: var(--rose-dark); }
+  .match-status { text-align: center; color: var(--rose-dark); font-size: 0.94rem; font-weight: 600; margin-bottom: 0.9rem; min-height: 1.4rem; }
+  .match-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 330px; margin: 0 auto 1.2rem; }
+  .match-card { aspect-ratio: 1; border-radius: 12px; cursor: pointer; perspective: 500px; }
+  .match-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.4s; border-radius: 12px; }
+  .match-card.flipped .match-inner, .match-card.matched .match-inner { transform: rotateY(180deg); }
+  .match-front, .match-back { position: absolute; inset: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; font-size: 1.6rem; }
+  .match-front { background: linear-gradient(135deg, #f9a8d4, #c084fc); border: 2px solid rgba(255,255,255,0.4); box-shadow: 0 3px 10px rgba(244,114,182,0.2); }
+  .match-back { background: white; border: 2px solid #fce7f3; transform: rotateY(180deg); }
+  .match-card.matched .match-back { background: linear-gradient(135deg, #dcfce7, #d1fae5); border-color: #34d399; }
+  .match-result-banner { background: white; border: 2px solid #f9a8d4; border-radius: 20px; padding: 1.2rem; text-align: center; margin-bottom: 1rem; box-shadow: 0 6px 24px rgba(244,114,182,0.18); }
+  .match-result-banner.hidden { display: none; }
+
+  /* Challenges */
+  .challenge-card { background: white; border-radius: 24px; padding: 1.6rem; max-width: 420px; margin: 0 auto 1.2rem; box-shadow: 0 6px 24px rgba(0,0,0,0.08); border: 2px solid #fce7f3; text-align: center; }
+  .challenge-from { font-size: 0.74rem; font-weight: 700; color: var(--rose); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 0.5rem; }
+  .challenge-emoji { font-size: 3rem; margin-bottom: 0.7rem; }
+  .challenge-text { font-family: 'Lora', serif; font-size: 1.05rem; color: var(--text-dark); line-height: 1.6; margin-bottom: 1.2rem; }
+  .challenge-reply-box { display: flex; gap: 0.5rem; margin-top: 0.8rem; }
+  .challenge-input { flex: 1; padding: 0.65rem 0.9rem; border: 2px solid #fce7f3; border-radius: 14px; font-size: 0.9rem; outline: none; }
+  .challenge-input:focus { border-color: var(--rose); }
+  .challenge-replies { margin-top: 1rem; text-align: left; display: flex; flex-direction: column; gap: 0.45rem; }
+  .challenge-reply-item { background: #fff5f8; border-radius: 12px; padding: 0.55rem 0.8rem; font-size: 0.85rem; color: var(--text-dark); border: 1px solid #fce7f3; }
+  .challenge-btn { background: var(--gradient-love); color: white; border: none; padding: 0.8rem 1.6rem; border-radius: 50px; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.25s; }
+  .challenge-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(244,114,182,0.35); }
+  .challenge-custom-box { background: white; border-radius: 18px; padding: 1rem; border: 1.5px solid #fce7f3; margin-top: 1rem; }
+  .challenge-custom-title { font-size: 0.8rem; font-weight: 700; color: var(--rose-dark); margin-bottom: 0.5rem; }
+
+  .game-actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 0.5rem; }
+  .btn-action { background: rgba(244,114,182,0.14); color: var(--rose-dark); font-weight: 600; border: none; padding: 0.65rem 1.3rem; border-radius: 50px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+  .btn-action:hover { background: rgba(244,114,182,0.24); }
+</style>
+</head>
+<body>
+<div class="battle-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">🎮 Love Battle</h1>
+  <p class="page-subtitle">Play together in real-time from anywhere — or on the same phone 💕</p>
+
+  <div class="game-selector">
+    <button type="button" class="game-tab active" data-game="ttt">💝 Tic-Tac-Love</button>
+    <button type="button" class="game-tab" data-game="match">🃏 Memory Match</button>
+    <button type="button" class="game-tab" data-game="challenge">🎯 Challenges</button>
+  </div>
+
+  <!-- ═══ TIC TAC LOVE ═══ -->
+  <div class="game-panel active" id="panel-ttt">
+    <div class="submode-bar">
+      <button type="button" class="submode-pill active" id="tttModeOnline">🌐 Live Online (2 Phones)</button>
+      <button type="button" class="submode-pill" id="tttModeLocal">📱 Same Phone</button>
+    </div>
+
+    <div class="ttt-scores">
+      <div class="score-block">
+        <div class="score-name">HARSH ❤️</div>
+        <div class="score-num" id="scoreH">0</div>
+      </div>
+      <div class="score-block">
+        <div class="score-name">DRAWS 🤝</div>
+        <div class="score-num" id="scoreD">0</div>
+      </div>
+      <div class="score-block">
+        <div class="score-name">CUTUUU 💕</div>
+        <div class="score-num" id="scoreC">0</div>
+      </div>
+    </div>
+
+    <div class="ttt-status" id="tttStatus">❤️ Harsh's turn</div>
+    <div class="ttt-board" id="tttBoard"></div>
+    <div class="game-actions">
+      <button type="button" class="btn-action" id="tttNewRoundBtn">🔄 New Round</button>
+      <button type="button" class="btn-action" id="tttResetScoresBtn">🧹 Reset Scores</button>
+    </div>
+  </div>
+
+  <!-- ═══ MEMORY MATCH ═══ -->
+  <div class="game-panel" id="panel-match">
+    <div class="submode-bar">
+      <button type="button" class="submode-pill active" id="matchModeOnline">🌐 Live Turns Together</button>
+      <button type="button" class="submode-pill" id="matchModeSolo">✨ Solo Practice</button>
+    </div>
+
+    <div class="match-stats">
+      <span>❤️ Harsh: <strong id="matchScoreH">0</strong></span>
+      <span>💕 Cutuuu: <strong id="matchScoreC">0</strong></span>
+      <span>Moves: <strong id="matchMoves">0</strong></span>
+    </div>
+
+    <div class="match-status" id="matchStatus">Find all matching pairs! 🃏</div>
+    <div class="match-result-banner hidden" id="matchResultBanner"></div>
+    <div class="match-board" id="matchBoard"></div>
+    <div class="game-actions">
+      <button type="button" class="btn-action" id="matchNewGameBtn">🔄 New Game</button>
+    </div>
+  </div>
+
+  <!-- ═══ CHALLENGES ═══ -->
+  <div class="game-panel" id="panel-challenge">
+    <div class="challenge-card" id="challengeCard">
+      <div class="challenge-from" id="cFrom">Couple Challenge</div>
+      <div class="challenge-emoji" id="cEmoji">🎯</div>
+      <div class="challenge-text" id="cText">Tap below for a live couple challenge!</div>
+
+      <div class="game-actions">
+        <button type="button" class="challenge-btn" id="nextChallengeBtn">🎲 Random Challenge</button>
+        <button type="button" class="btn-action" id="doneChallengeBtn">✅ Mark Done!</button>
+      </div>
+
+      <div class="challenge-reply-box">
+        <input type="text" id="challengeReplyInput" class="challenge-input" placeholder="Send your answer / reaction..." maxlength="160">
+        <button type="button" class="challenge-btn" id="sendChallengeReplyBtn" style="padding:0.6rem 1.1rem">Send 💌</button>
+      </div>
+      <div class="challenge-replies" id="challengeReplies"></div>
+    </div>
+
+    <div class="challenge-custom-box">
+      <div class="challenge-custom-title">✨ Send Your Own Custom Challenge to Partner:</div>
+      <div class="challenge-reply-box" style="margin-top:0">
+        <input type="text" id="customChallengeInput" class="challenge-input" placeholder="e.g. Tell me 1 secret about your day..." maxlength="160">
+        <button type="button" class="challenge-btn" id="sendCustomChallengeBtn" style="padding:0.6rem 1.1rem">Send 🎯</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { requireAuth } from '../../js/auth.js';
+import { showToast } from '../../js/supabase-client.js';
+import { createRealtimeGame, escapeHtml } from '../../js/realtime-games.js';
+
+const user = await requireAuth('../../login.html');
+if (!user) throw new Error('Unauthenticated');
+
+let rt = null;
+let mySymbol = 'H'; // 'H' = owner (Harsh), 'C' = partner (Cutuuu)
+
+// ═══ Game Tab Switcher ═══
+document.querySelectorAll('.game-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const game = tab.dataset.game;
+    document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + game).classList.add('active');
+    tab.classList.add('active');
+  });
+});
+
+// ═══════════════════════════════════════════════════════════
+// 1. TIC-TAC-LOVE (Live Online + Same Phone)
+// ═══════════════════════════════════════════════════════════
+let tttOnlineMode = true;
+let tttBoard = Array(9).fill(null);
+let tttTurn = 'H';
+let tttGameOver = false;
+let tttWinLine = [];
+let tttScores = JSON.parse(localStorage.getItem('ttt_scores_v2') || '{"h":0,"c":0,"d":0}');
+const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function checkTTTWinner(b) {
+  for (const [a, x, c] of WINS) {
+    if (b[a] && b[a] === b[x] && b[a] === b[c]) return { winner: b[a], line: [a, x, c] };
+  }
+  if (b.every(Boolean)) return { winner: 'D', line: [] };
+  return null;
+}
+
+function renderTTT() {
+  const boardEl = document.getElementById('tttBoard');
+  const myTurnNow = !tttOnlineMode || tttTurn === mySymbol;
+
+  boardEl.innerHTML = tttBoard.map((val, i) => {
+    const isWin = tttWinLine.includes(i);
+    const locked = tttGameOver || !myTurnNow;
+    return `<div class="ttt-cell${val ? ' taken' : ''}${locked && !val ? ' locked' : ''}${isWin ? ' winner-cell' : ''}" data-idx="${i}">
+      ${val === 'H' ? '❤️' : val === 'C' ? '💕' : ''}
+    </div>`;
+  }).join('');
+
+  boardEl.querySelectorAll('.ttt-cell').forEach(cell => {
+    cell.addEventListener('click', () => handleTTTClick(Number(cell.dataset.idx)));
+  });
+
+  document.getElementById('scoreH').textContent = tttScores.h;
+  document.getElementById('scoreC').textContent = tttScores.c;
+  document.getElementById('scoreD').textContent = tttScores.d;
+
+  const statusEl = document.getElementById('tttStatus');
+  if (tttGameOver) {
+    const res = checkTTTWinner(tttBoard);
+    if (res?.winner === 'D') statusEl.textContent = "🤝 It's a tie! Both hearts win!";
+    else if (res?.winner === 'H') statusEl.textContent = '❤️ Harsh wins this round! (Cutuuu wins in life 💕)';
+    else if (res?.winner === 'C') statusEl.textContent = '💕 Cutuuu wins! Queen energy 👑❤️';
+  } else if (tttOnlineMode) {
+    const turnName = tttTurn === 'H' ? '❤️ Harsh' : '💕 Cutuuu';
+    statusEl.textContent = myTurnNow
+      ? `✨ YOUR TURN (${turnName})`
+      : `⏳ Waiting for ${turnName}...`;
+  } else {
+    statusEl.textContent = tttTurn === 'H' ? "❤️ Harsh's turn" : "💕 Cutuuu's turn";
+  }
+}
+
+async function handleTTTClick(i) {
+  if (tttGameOver || tttBoard[i]) return;
+  if (tttOnlineMode && tttTurn !== mySymbol) {
+    showToast(`Wait for ${rt?.partnerName || 'partner'}'s turn! ⏳`, 'info');
+    return;
+  }
+
+  tttBoard[i] = tttTurn;
+  const result = checkTTTWinner(tttBoard);
+
+  if (result) {
+    tttGameOver = true;
+    tttWinLine = result.line;
+    if (result.winner === 'D') tttScores.d++;
+    else if (result.winner === 'H') tttScores.h++;
+    else tttScores.c++;
+    localStorage.setItem('ttt_scores_v2', JSON.stringify(tttScores));
+    if (rt) await rt.recordScore('tictactoe', result.winner === mySymbol ? 1 : 0, 1, { winner: result.winner });
+  } else {
+    tttTurn = tttTurn === 'H' ? 'C' : 'H';
+  }
+
+  renderTTT();
+
+  if (tttOnlineMode && rt) {
+    const payload = { board: tttBoard, turn: tttTurn, gameOver: tttGameOver, winLine: tttWinLine, scores: tttScores };
+    rt.broadcast('ttt_move', payload);
+    await rt.saveSnapshot(getFullSnapshot());
+  }
+}
+
+async function resetTTT(broadcastIt = true) {
+  tttBoard = Array(9).fill(null);
+  tttTurn = 'H';
+  tttGameOver = false;
+  tttWinLine = [];
+  renderTTT();
+  if (broadcastIt && tttOnlineMode && rt) {
+    rt.broadcast('ttt_reset', { board: tttBoard, turn: tttTurn, gameOver: false, winLine: [], scores: tttScores });
+    await rt.saveSnapshot(getFullSnapshot());
+  }
+}
+
+document.getElementById('tttNewRoundBtn').addEventListener('click', () => resetTTT(true));
+document.getElementById('tttResetScoresBtn').addEventListener('click', async () => {
+  tttScores = { h: 0, c: 0, d: 0 };
+  localStorage.setItem('ttt_scores_v2', JSON.stringify(tttScores));
+  await resetTTT(true);
+  showToast('Scores reset! 🔄');
+});
+
+document.getElementById('tttModeOnline').addEventListener('click', () => {
+  tttOnlineMode = true;
+  document.getElementById('tttModeOnline').classList.add('active');
+  document.getElementById('tttModeLocal').classList.remove('active');
+  renderTTT();
+});
+document.getElementById('tttModeLocal').addEventListener('click', () => {
+  tttOnlineMode = false;
+  document.getElementById('tttModeLocal').classList.add('active');
+  document.getElementById('tttModeOnline').classList.remove('active');
+  renderTTT();
+});
+
+// ═══════════════════════════════════════════════════════════
+// 2. MEMORY MATCH (Live Turns Together + Solo Practice)
+// ═══════════════════════════════════════════════════════════
+const EMOJI_PAIRS = ['❤️','💕','🌸','⭐','🧸','💌','🌙','✨'];
+let matchOnlineMode = true;
+let matchDeck = [];
+let matchMatched = []; // booleans length 16
+let matchMatchedBy = { H: 0, C: 0 };
+let matchFlipped = [];
+let matchMoves = 0;
+let matchTurn = 'H';
+let matchLock = false;
+let matchStartTime = Date.now();
+
+function buildShuffledDeck() {
+  const pairs = [...EMOJI_PAIRS, ...EMOJI_PAIRS];
+  for (let i = pairs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+  }
+  return pairs;
+}
+
+async function initMatch(broadcastIt = true) {
+  matchDeck = buildShuffledDeck();
+  matchMatched = Array(16).fill(false);
+  matchMatchedBy = { H: 0, C: 0 };
+  matchFlipped = [];
+  matchMoves = 0;
+  matchTurn = 'H';
+  matchLock = false;
+  matchStartTime = Date.now();
+  document.getElementById('matchResultBanner').classList.add('hidden');
+  renderMatch();
+
+  if (broadcastIt && matchOnlineMode && rt) {
+    rt.broadcast('match_init', getMatchState());
+    await rt.saveSnapshot(getFullSnapshot());
+  }
+}
+
+function getMatchState() {
+  return {
+    deck: matchDeck,
+    matched: matchMatched,
+    matchedBy: matchMatchedBy,
+    flipped: matchFlipped,
+    moves: matchMoves,
+    turn: matchTurn,
+  };
+}
+
+function renderMatch() {
+  const boardEl = document.getElementById('matchBoard');
+  boardEl.innerHTML = matchDeck.map((emoji, i) => {
+    const isFlipped = matchFlipped.includes(i);
+    const isMatched = matchMatched[i];
+    return `
+      <div class="match-card${isFlipped ? ' flipped' : ''}${isMatched ? ' matched' : ''}" data-idx="${i}">
+        <div class="match-inner">
+          <div class="match-front">🌸</div>
+          <div class="match-back">${emoji}</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  boardEl.querySelectorAll('.match-card').forEach(card => {
+    card.addEventListener('click', () => handleMatchFlip(Number(card.dataset.idx)));
+  });
+
+  document.getElementById('matchScoreH').textContent = matchMatchedBy.H;
+  document.getElementById('matchScoreC').textContent = matchMatchedBy.C;
+  document.getElementById('matchMoves').textContent = matchMoves;
+
+  const totalMatched = matchMatchedBy.H + matchMatchedBy.C;
+  const statusEl = document.getElementById('matchStatus');
+  if (totalMatched === EMOJI_PAIRS.length) {
+    const winnerText = matchMatchedBy.H === matchMatchedBy.C
+      ? "🤝 It's a Tie! Perfect teamwork!"
+      : matchMatchedBy.H > matchMatchedBy.C
+        ? '❤️ Harsh found more pairs!'
+        : '💕 Cutuuu found more pairs!';
+    statusEl.textContent = `🎉 All 8 pairs matched! ${winnerText}`;
+    const banner = document.getElementById('matchResultBanner');
+    banner.innerHTML = `<div style="font-size:2rem">🏆</div><div style="font-weight:700;color:var(--rose-dark);margin:0.3rem 0">${winnerText}</div><div style="font-size:0.85rem;color:var(--text-muted)">❤️ Harsh: ${matchMatchedBy.H} | 💕 Cutuuu: ${matchMatchedBy.C} | Total Moves: ${matchMoves}</div>`;
+    banner.classList.remove('hidden');
+  } else if (matchOnlineMode) {
+    const myTurn = matchTurn === mySymbol;
+    const turnName = matchTurn === 'H' ? '❤️ Harsh' : '💕 Cutuuu';
+    statusEl.textContent = myTurn
+      ? `✨ Your turn! Pick 2 cards (${totalMatched}/${EMOJI_PAIRS.length} matched)`
+      : `⏳ ${turnName}'s turn... (${totalMatched}/${EMOJI_PAIRS.length} matched)`;
+  } else {
+    statusEl.textContent = `${totalMatched} / ${EMOJI_PAIRS.length} pairs matched! 🃏`;
+  }
+}
+
+async function handleMatchFlip(i) {
+  if (matchLock || matchMatched[i] || matchFlipped.includes(i)) return;
+  if (matchOnlineMode && matchTurn !== mySymbol) {
+    showToast(`Wait for ${rt?.partnerName || 'partner'}'s turn! ⏳`, 'info');
+    return;
+  }
+
+  matchFlipped.push(i);
+  renderMatch();
+
+  if (matchOnlineMode && rt) {
+    rt.broadcast('match_flip', getMatchState());
+  }
+
+  if (matchFlipped.length === 2) {
+    matchLock = true;
+    matchMoves++;
+    const [a, b] = matchFlipped;
+    const isPair = matchDeck[a] === matchDeck[b];
+
+    if (isPair) {
+      matchMatched[a] = true;
+      matchMatched[b] = true;
+      matchMatchedBy[matchTurn]++;
+      matchFlipped = [];
+      matchLock = false;
+      renderMatch();
+      showToast('Pair matched! +1 💕');
+
+      if (matchOnlineMode && rt) {
+        rt.broadcast('match_resolve', getMatchState());
+        await rt.saveSnapshot(getFullSnapshot());
+      }
+      if (matchMatchedBy.H + matchMatchedBy.C === EMOJI_PAIRS.length && rt) {
+        await rt.recordScore('memory_match', matchMatchedBy[mySymbol], EMOJI_PAIRS.length, {
+          moves: matchMoves,
+          scores: matchMatchedBy,
+        });
+      }
+    } else {
+      setTimeout(async () => {
+        matchFlipped = [];
+        if (matchOnlineMode) matchTurn = matchTurn === 'H' ? 'C' : 'H';
+        matchLock = false;
+        renderMatch();
+        if (matchOnlineMode && rt) {
+          rt.broadcast('match_resolve', getMatchState());
+          await rt.saveSnapshot(getFullSnapshot());
+        }
+      }, 950);
+    }
+  }
+}
+
+document.getElementById('matchNewGameBtn').addEventListener('click', () => initMatch(true));
+document.getElementById('matchModeOnline').addEventListener('click', () => {
+  matchOnlineMode = true;
+  document.getElementById('matchModeOnline').classList.add('active');
+  document.getElementById('matchModeSolo').classList.remove('active');
+  renderMatch();
+});
+document.getElementById('matchModeSolo').addEventListener('click', () => {
+  matchOnlineMode = false;
+  document.getElementById('matchModeSolo').classList.add('active');
+  document.getElementById('matchModeOnline').classList.remove('active');
+  renderMatch();
+});
+
+// ═══════════════════════════════════════════════════════════
+// 3. COUPLE CHALLENGES (Live Sync + Replies + Custom)
+// ═══════════════════════════════════════════════════════════
+const CHALLENGES = [
+  { emoji: '📸', text: 'Send each other a cute selfie right now — no filters, just real and adorable!' },
+  { emoji: '💌', text: 'Write 3 things you love about each other right now!' },
+  { emoji: '🎵', text: 'Name a song that makes you think of the other person.' },
+  { emoji: '🌟', text: 'Send 3 genuine compliments to each other right now!' },
+  { emoji: '🍕', text: 'Plan your next food date — pick the dish and the place!' },
+  { emoji: '🧸', text: 'Share your most comforting memory together.' },
+  { emoji: '😂', text: 'Share the funniest thing that happened to you this week!' },
+  { emoji: '💭', text: 'Tell each other one dream you want to achieve together.' },
+  { emoji: '🌙', text: 'Describe your dream evening together in 2 lines!' },
+  { emoji: '💋', text: 'Send a sweet voice note on WhatsApp right after this!' },
+  { emoji: '☕', text: 'Virtual chai/coffee date tonight on video call — yes or yes?' },
+  { emoji: '💝', text: 'Write 1 honest apology or thank-you from the heart.' },
+];
+
+let currentChallenge = CHALLENGES[0];
+let challengeReplies = [];
+let challengeIdx = 0;
+
+function renderChallenge() {
+  document.getElementById('cFrom').textContent = currentChallenge.from || 'Couple Challenge';
+  document.getElementById('cEmoji').textContent = currentChallenge.emoji || '🎯';
+  document.getElementById('cText').textContent = currentChallenge.text;
+
+  const repliesEl = document.getElementById('challengeReplies');
+  repliesEl.innerHTML = challengeReplies.map(r => `
+    <div class="challenge-reply-item">
+      <strong>${escapeHtml(r.who)}:</strong> ${escapeHtml(r.text)}
+    </div>
+  `).join('');
+}
+
+async function setNewChallenge(ch, broadcastIt = true) {
+  currentChallenge = ch;
+  challengeReplies = [];
+  renderChallenge();
+  if (broadcastIt && rt) {
+    rt.broadcast('challenge_new', { challenge: ch });
+    await rt.saveSnapshot(getFullSnapshot());
+  }
+}
+
+document.getElementById('nextChallengeBtn').addEventListener('click', () => {
+  challengeIdx = (challengeIdx + 1) % CHALLENGES.length;
+  const ch = { ...CHALLENGES[challengeIdx], from: `Picked by ${rt?.myName || 'Love'}` };
+  setNewChallenge(ch, true);
+});
+
+document.getElementById('doneChallengeBtn').addEventListener('click', async () => {
+  const entry = { who: rt?.myName || 'You', text: '✅ Completed this challenge!' };
+  challengeReplies.push(entry);
+  renderChallenge();
+  showToast('Challenge marked done! 🎉💕');
+  if (rt) {
+    rt.broadcast('challenge_reply', entry);
+    await rt.saveSnapshot(getFullSnapshot());
+  }
+});
+
+async function sendChallengeReply() {
+  const input = document.getElementById('challengeReplyInput');
+  const txt = input.value.trim();
+  if (!txt) return;
+  input.value = '';
+  const entry = { who: rt?.myName || 'You', text: txt };
+  challengeReplies.push(entry);
+  renderChallenge();
+  if (rt) {
+    rt.broadcast('challenge_reply', entry);
+    await rt.saveSnapshot(getFullSnapshot());
+  }
+}
+document.getElementById('sendChallengeReplyBtn').addEventListener('click', sendChallengeReply);
+document.getElementById('challengeReplyInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); sendChallengeReply(); }
+});
+
+async function sendCustomChallenge() {
+  const input = document.getElementById('customChallengeInput');
+  const txt = input.value.trim();
+  if (!txt) { showToast('Type a challenge first! 🎯', 'info'); return; }
+  input.value = '';
+  await setNewChallenge({ emoji: '💌', text: txt, from: `Custom Challenge from ${rt?.myName || 'Partner'}` }, true);
+  showToast('Custom challenge sent live! 🎯');
+}
+document.getElementById('sendCustomChallengeBtn').addEventListener('click', sendCustomChallenge);
+document.getElementById('customChallengeInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); sendCustomChallenge(); }
+});
+
+// ═══════════════════════════════════════════════════════════
+// SNAPSHOT + REALTIME INIT
+// ═══════════════════════════════════════════════════════════
+function getFullSnapshot() {
+  return {
+    ttt: { board: tttBoard, turn: tttTurn, gameOver: tttGameOver, winLine: tttWinLine, scores: tttScores },
+    match: getMatchState(),
+    challenge: { current: currentChallenge, replies: challengeReplies },
+  };
+}
+
+function applySnapshot(snap) {
+  if (!snap) return;
+  if (snap.ttt) {
+    tttBoard = snap.ttt.board || tttBoard;
+    tttTurn = snap.ttt.turn || 'H';
+    tttGameOver = Boolean(snap.ttt.gameOver);
+    tttWinLine = snap.ttt.winLine || [];
+    if (snap.ttt.scores) tttScores = snap.ttt.scores;
+    renderTTT();
+  }
+  if (snap.match && Array.isArray(snap.match.deck)) {
+    matchDeck = snap.match.deck;
+    matchMatched = snap.match.matched || Array(16).fill(false);
+    matchMatchedBy = snap.match.matchedBy || { H: 0, C: 0 };
+    matchFlipped = snap.match.flipped || [];
+    matchMoves = snap.match.moves || 0;
+    matchTurn = snap.match.turn || 'H';
+    renderMatch();
+  }
+  if (snap.challenge?.current) {
+    currentChallenge = snap.challenge.current;
+    challengeReplies = snap.challenge.replies || [];
+    renderChallenge();
+  }
+}
+
+async function init() {
+  renderTTT();
+  matchDeck = buildShuffledDeck();
+  matchMatched = Array(16).fill(false);
+  renderMatch();
+  renderChallenge();
+
+  rt = await createRealtimeGame({
+    gameId: 'battle',
+    gameTitle: 'Love Battle 🎮',
+    pagePath: 'pages/games/battle.html',
+    user,
+    onEvent: (eventName, data, sender) => {
+      if (eventName === 'ttt_move' || eventName === 'ttt_reset') {
+        tttBoard = data.board;
+        tttTurn = data.turn;
+        tttGameOver = Boolean(data.gameOver);
+        tttWinLine = data.winLine || [];
+        if (data.scores) {
+          tttScores = data.scores;
+          localStorage.setItem('ttt_scores_v2', JSON.stringify(tttScores));
+        }
+        renderTTT();
+        rt.showLiveBanner(eventName === 'ttt_reset'
+          ? `${sender.senderName} started a new Tic-Tac-Love round!`
+          : `${sender.senderName} played a move in Tic-Tac-Love!`);
+      } else if (eventName === 'match_init' || eventName === 'match_flip' || eventName === 'match_resolve') {
+        matchDeck = data.deck;
+        matchMatched = data.matched;
+        matchMatchedBy = data.matchedBy;
+        matchFlipped = data.flipped;
+        matchMoves = data.moves;
+        matchTurn = data.turn;
+        renderMatch();
+      } else if (eventName === 'challenge_new') {
+        currentChallenge = data.challenge;
+        challengeReplies = [];
+        renderChallenge();
+        rt.showLiveBanner(`${sender.senderName} drew a new challenge! 🎯`);
+      } else if (eventName === 'challenge_reply') {
+        challengeReplies.push(data);
+        renderChallenge();
+        rt.showLiveBanner(`${data.who} replied to the challenge! 💌`);
+      }
+    },
+    onStateSync: applySnapshot,
+  });
+
+  mySymbol = rt.myRole === 'owner' ? 'H' : 'C';
+  renderTTT();
+  renderMatch();
+
+  const latest = await rt.loadLatestSnapshot();
+  if (latest) applySnapshot(latest);
+}
+
+init();
+</script>
+</body>
+</html>

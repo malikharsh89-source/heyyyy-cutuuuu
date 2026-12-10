@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Love Wheel 🎡 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .wheel-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 100%); display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1.2rem 3rem; }
+  .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1rem; font-weight: 600; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); margin-bottom: 0.3rem; text-align: center; }
+  .page-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem; text-align: center; }
+
+  .mode-tabs { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .mode-tab { padding: 0.55rem 1.1rem; border-radius: 50px; border: 2px solid #fce7f3; background: white; cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--text-muted); transition: all 0.2s; }
+  .mode-tab.active { background: var(--gradient-love); color: white; border-color: transparent; box-shadow: 0 4px 14px rgba(244,114,182,0.3); }
+
+  .custom-panel { width: 100%; max-width: 400px; background: white; border-radius: 20px; padding: 1rem 1.1rem; border: 2px solid #fce7f3; margin-bottom: 1.4rem; box-shadow: 0 4px 18px rgba(0,0,0,0.06); }
+  .custom-panel.hidden { display: none; }
+  .custom-input-row { display: flex; gap: 0.5rem; margin-bottom: 0.7rem; }
+  .custom-input { flex: 1; padding: 0.6rem 0.9rem; border: 2px solid #fce7f3; border-radius: 12px; font-size: 0.9rem; outline: none; }
+  .custom-input:focus { border-color: var(--rose); }
+  .custom-add-btn { background: var(--gradient-love); color: white; border: none; border-radius: 12px; padding: 0 1rem; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+  .custom-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.7rem; }
+  .custom-chip { display: inline-flex; align-items: center; gap: 0.35rem; background: #fff0f5; border: 1px solid #f9a8d4; color: var(--rose-dark); padding: 0.3rem 0.65rem; border-radius: 50px; font-size: 0.78rem; font-weight: 600; }
+  .custom-chip button { background: none; border: none; color: var(--rose); cursor: pointer; font-weight: 700; font-size: 0.9rem; line-height: 1; }
+  .custom-presets { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .preset-btn { background: #fdf4ff; border: 1px solid #e9d5ff; color: #7e22ce; border-radius: 50px; padding: 0.28rem 0.65rem; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+
+  .wheel-container { position: relative; width: 310px; height: 310px; margin-bottom: 1.4rem; }
+  #wheelCanvas { border-radius: 50%; box-shadow: 0 10px 40px rgba(244,114,182,0.32); display: block; cursor: pointer; border: 5px solid white; }
+  .wheel-pointer { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 2.1rem; color: #be185d; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3)); z-index: 2; pointer-events: none; }
+  .spin-status { font-size: 0.85rem; color: var(--rose-dark); font-weight: 600; min-height: 1.3rem; margin-bottom: 0.7rem; text-align: center; }
+
+  .spin-btn { background: var(--gradient-love); color: white; border: none; padding: 1rem 2.5rem; border-radius: 50px; font-size: 1.05rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 25px rgba(244,114,182,0.4); transition: all 0.3s; letter-spacing: 0.4px; margin-bottom: 1.6rem; }
+  .spin-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 35px rgba(244,114,182,0.5); }
+  .spin-btn:disabled { opacity: 0.6; pointer-events: none; }
+
+  .result-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 1.5rem; }
+  .result-modal.active { display: flex; animation: fade-in 0.3s ease; }
+  .result-box { background: white; border-radius: 28px; padding: 2.2rem 1.8rem; text-align: center; max-width: 360px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.22); }
+  .result-who { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--rose); margin-bottom: 0.5rem; }
+  .result-emoji { font-size: 3.5rem; margin-bottom: 0.8rem; animation: bounce-in 0.5s ease; }
+  @keyframes bounce-in { from{transform:scale(0)} to{transform:scale(1)} }
+  .result-segment { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--rose-dark); margin-bottom: 0.7rem; }
+  .result-message { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .result-actions { display: flex; gap: 0.6rem; justify-content: center; }
+  .result-close { background: var(--gradient-love); color: white; border: none; padding: 0.8rem 1.8rem; border-radius: 50px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+  .result-again { background: #fff0f5; color: var(--rose-dark); border: 1.5px solid #f9a8d4; padding: 0.8rem 1.3rem; border-radius: 50px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+
+  .spin-history { background: white; border-radius: 20px; padding: 1.2rem; width: 100%; max-width: 400px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1.5px solid #fce7f3; }
+  .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+  .history-title { font-weight: 700; color: var(--rose-dark); font-size: 0.92rem; }
+  .history-clear { background: none; border: none; color: var(--text-muted); font-size: 0.75rem; cursor: pointer; text-decoration: underline; }
+  .history-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.48rem 0; border-bottom: 1px solid #fce7f3; font-size: 0.84rem; color: var(--text-dark); }
+  .history-item:last-child { border-bottom: none; }
+  .history-who { font-size: 0.72rem; background: #fff0f5; color: var(--rose-dark); padding: 2px 7px; border-radius: 20px; font-weight: 600; }
+  .history-empty { color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 0.6rem; }
+</style>
+</head>
+<body>
+<div class="wheel-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">🎡 Love Wheel</h1>
+  <p class="page-subtitle">Spin together live from anywhere — both screens spin at the same time! 💫</p>
+
+  <div class="mode-tabs" id="modeTabs">
+    <button type="button" class="mode-tab active" data-mode="romantic">💕 Romantic Wheel</button>
+    <button type="button" class="mode-tab" data-mode="custom">✨ Custom Choices</button>
+  </div>
+
+  <!-- Custom Options Builder -->
+  <div class="custom-panel hidden" id="customPanel">
+    <div class="custom-input-row">
+      <input type="text" id="customOptionInput" class="custom-input" placeholder="Add option (e.g. Pizza 🍕, Video Call 📞)..." maxlength="28">
+      <button type="button" class="custom-add-btn" id="customAddBtn">+ Add</button>
+    </div>
+    <div class="custom-chips" id="customChips"></div>
+    <div class="custom-presets">
+      <button type="button" class="preset-btn" data-preset="food">🍕 Dinner Pick</button>
+      <button type="button" class="preset-btn" data-preset="date">💑 Date Idea</button>
+      <button type="button" class="preset-btn" data-preset="dare">🎯 Cute Dares</button>
+    </div>
+  </div>
+
+  <div class="wheel-container">
+    <div class="wheel-pointer">▼</div>
+    <canvas id="wheelCanvas" width="310" height="310"></canvas>
+  </div>
+
+  <div class="spin-status" id="spinStatus">Tap the button or wheel to spin! 🎡</div>
+  <button type="button" class="spin-btn" id="spinBtn">✨ Spin the Wheel!</button>
+
+  <div class="spin-history" id="spinHistory">
+    <div class="history-header">
+      <div class="history-title">🕐 Live Spin History (Shared)</div>
+      <button type="button" class="history-clear" id="clearHistoryBtn">Clear</button>
+    </div>
+    <div id="historyList"><div class="history-empty">No spins yet — give it a go! 🎡</div></div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="result-modal" id="resultModal">
+  <div class="result-box">
+    <div class="result-who" id="resultWho"></div>
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-segment" id="resultSegment"></div>
+    <div class="result-message" id="resultMessage"></div>
+    <div class="result-actions">
+      <button type="button" class="result-close" id="closeResultBtn">💕 Lovely!</button>
+      <button type="button" class="result-again" id="spinAgainBtn">🎡 Spin Again</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+import { createRealtimeGame, escapeHtml } from '../../js/realtime-games.js';
+
+const ROMANTIC_SEGMENTS = [
+  { label: 'Compliment',  emoji: '🌟', color: '#f472b6', message: 'You are absolutely breathtaking — inside and out. I am the luckiest person alive to know you.' },
+  { label: '1000 Kisses', emoji: '💋', color: '#a855f7', message: '1000 virtual kisses heading your way right now! 😘💋💋💋' },
+  { label: 'Love Letter', emoji: '💌', color: '#fb923c', message: 'A love letter is on its way to your heart. Check the Love Letter section for a sweet message! 💌' },
+  { label: 'Warm Hug',    emoji: '🤗', color: '#10b981', message: 'The warmest virtual hug is wrapped around you right now. Can you feel it? 🧸💕' },
+  { label: 'Date Idea',   emoji: '💑', color: '#ec4899', message: 'Idea: Chai together while watching the sunset, talking about everything and nothing. Just us. ☕🌅' },
+  { label: 'A Reason',    emoji: '❤️', color: '#8b5cf6', message: 'Here is one reason I love you: the way your eyes light up when you are happy. It is my favourite thing.' },
+  { label: 'Challenge',   emoji: '🎯', color: '#f59e0b', message: 'Challenge: Send me one thing that made you smile today. I want to celebrate every small joy with you!' },
+  { label: 'Surprise!',   emoji: '🎁', color: '#db2777', message: 'You are my biggest surprise — I never expected someone so wonderful. Thank you for existing, Cutuuu. ❤️' }
+];
+
+const CUSTOM_COLORS = ['#f472b6', '#a855f7', '#fb923c', '#10b981', '#ec4899', '#8b5cf6', '#f59e0b', '#3b82f6'];
+const CUSTOM_PRESETS = {
+  food: ['Pizza 🍕', 'Momos 🥟', 'Biryani 🍛', 'Burger 🍔', 'Pasta 🍝', 'Ice Cream 🍨'],
+  date: ['Coffee Date ☕', 'Movie Night 🎬', 'Long Drive 🚗', 'Video Call 📞', 'Sunset Walk 🌅', 'Cook Together 👩‍🍳'],
+  dare: ['Send Selfie 📸', 'Voice Note 🎙️', '3 Compliments 🌟', 'Sing a Line 🎵', 'Say I Love You ❤️', 'Funny Face 😜'],
+};
+
+let currentUser = null;
+let rt = null;
+let mode = 'romantic';
+let customOptions = [...CUSTOM_PRESETS.date];
+let spinning = false;
+let currentAngle = 0; // radians
+let lastWinnerIdx = -1;
+let sharedHistory = JSON.parse(localStorage.getItem('wheel_history_v2') || '[]');
+
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const cx = W / 2, cy = W / 2, R = 142;
+
+function getActiveSegments() {
+  if (mode === 'romantic') return ROMANTIC_SEGMENTS;
+  return customOptions.map((text, i) => ({
+    label: text,
+    emoji: '✨',
+    color: CUSTOM_COLORS[i % CUSTOM_COLORS.length],
+    message: `The wheel chose "${text}" for both of you! Let's do it! 🎉💕`,
+  }));
+}
+
+function normalizeAngle(rad) {
+  const twoPi = 2 * Math.PI;
+  return ((rad % twoPi) + twoPi) % twoPi;
+}
+
+/**
+ * Pointer is at 12 o'clock (-Math.PI / 2 in Canvas 2D coordinates).
+ * Compute exact segment index currently sitting under the top pointer.
+ */
+function getSliceAtPointer(rotation, count) {
+  const sliceAngle = (2 * Math.PI) / count;
+  const pointerAngle = -Math.PI / 2;
+  const rel = normalizeAngle(pointerAngle - rotation);
+  return Math.floor(rel / sliceAngle) % count;
+}
+
+function drawWheel(rotation) {
+  const segments = getActiveSegments();
+  if (!segments.length) return;
+  ctx.clearRect(0, 0, W, W);
+  const sliceAngle = (2 * Math.PI) / segments.length;
+
+  segments.forEach((seg, i) => {
+    const start = rotation + i * sliceAngle;
+    const end = start + sliceAngle;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, start, end);
+    ctx.closePath();
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + sliceAngle / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 11.5px Inter, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.32)';
+    ctx.shadowBlur = 3;
+    const shortLabel = seg.label.length > 13 ? seg.label.slice(0, 12) + '…' : seg.label;
+    ctx.fillText(shortLabel, R - 12, 4);
+    if (mode === 'romantic') {
+      ctx.font = '14px serif';
+      ctx.fillText(seg.emoji, R - 92, 5);
+    }
+    ctx.restore();
+  });
+
+  // Centre hub
+  ctx.beginPath();
+  ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+  ctx.fillStyle = 'white';
+  ctx.fill();
+  ctx.strokeStyle = '#f9a8d4';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.font = '20px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('💕', cx, cy + 1);
+}
+
+function secureRandomFloat() {
+  if (window.crypto && window.crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    window.crypto.getRandomValues(arr);
+    return arr[0] / (0xffffffff + 1);
+  }
+  return Math.random();
+}
+
+function pickRandomSegment(count) {
+  if (count <= 1) return 0;
+  let idx = Math.floor(secureRandomFloat() * count);
+  if (count > 2 && idx === lastWinnerIdx) {
+    idx = (idx + 1 + Math.floor(secureRandomFloat() * (count - 1))) % count;
+  }
+  return idx;
+}
+
+function runSpinAnimation({ targetSegment, jitterFactor, extraSpins, duration, spinnerName, fromRemote = false }) {
+  const segments = getActiveSegments();
+  if (!segments.length || spinning) return;
+
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('spinStatus').textContent = fromRemote
+    ? `✨ ${spinnerName} is spinning the wheel live...`
+    : '✨ Spinning the wheel...';
+
+  const count = segments.length;
+  const sliceAngle = (2 * Math.PI) / count;
+  const safeIdx = ((targetSegment % count) + count) % count;
+
+  const jitter = jitterFactor * sliceAngle * 0.55;
+  const desiredAngle = normalizeAngle(-Math.PI / 2 - (safeIdx + 0.5) * sliceAngle + jitter);
+  const startAngle = normalizeAngle(currentAngle);
+  const diff = normalizeAngle(desiredAngle - startAngle);
+  const totalDelta = extraSpins * 2 * Math.PI + diff;
+
+  const startTime = performance.now();
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 4); }
+
+  function animate(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    currentAngle = normalizeAngle(startAngle + totalDelta * easeOutCubic(progress));
+    drawWheel(currentAngle);
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      spinning = false;
+      document.getElementById('spinBtn').disabled = false;
+
+      const landedIdx = getSliceAtPointer(currentAngle, count);
+      lastWinnerIdx = landedIdx;
+      const landedSeg = segments[landedIdx];
+
+      document.getElementById('spinStatus').textContent = `${landedSeg.emoji} ${spinnerName} got: ${landedSeg.label}!`;
+      showResult(landedSeg, spinnerName);
+
+      if (!fromRemote) {
+        recordSpin(landedSeg, spinnerName);
+      }
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+async function spinWheel() {
+  if (spinning) return;
+  const segments = getActiveSegments();
+  if (segments.length < 2) {
+    showToast('Add at least 2 options first! ✨', 'error');
+    return;
+  }
+
+  const targetSegment = pickRandomSegment(segments.length);
+  const jitterFactor = secureRandomFloat() * 2 - 1;
+  const extraSpins = 6 + Math.floor(secureRandomFloat() * 4);
+  const duration = 3800 + Math.floor(secureRandomFloat() * 900);
+  const spinnerName = rt?.myName || 'You';
+
+  if (rt) {
+    rt.broadcast('spin', {
+      mode,
+      customOptions: mode === 'custom' ? customOptions : null,
+      targetSegment,
+      jitterFactor,
+      extraSpins,
+      duration,
+      spinnerName,
+    });
+  }
+
+  runSpinAnimation({ targetSegment, jitterFactor, extraSpins, duration, spinnerName, fromRemote: false });
+}
+
+function showResult(segment, spinnerName) {
+  document.getElementById('resultWho').textContent = `${spinnerName}'s Spin Result`;
+  document.getElementById('resultEmoji').textContent = segment.emoji;
+  document.getElementById('resultSegment').textContent = segment.label;
+  document.getElementById('resultMessage').textContent = segment.message;
+  document.getElementById('resultModal').classList.add('active');
+}
+
+function closeResult() {
+  document.getElementById('resultModal').classList.remove('active');
+}
+
+async function recordSpin(segment, spinnerName) {
+  const entry = {
+    label: segment.label,
+    emoji: segment.emoji,
+    who: spinnerName,
+    time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+  };
+  sharedHistory.unshift(entry);
+  if (sharedHistory.length > 10) sharedHistory.pop();
+  localStorage.setItem('wheel_history_v2', JSON.stringify(sharedHistory));
+  renderHistory();
+
+  if (rt) {
+    await rt.recordScore('love_wheel', 1, null, { segment: segment.label, mode });
+    await rt.saveSnapshot({
+      mode,
+      customOptions,
+      history: sharedHistory,
+      lastSpin: entry,
+    });
+  }
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (!sharedHistory.length) {
+    list.innerHTML = '<div class="history-empty">No spins yet — give it a go! 🎡</div>';
+    return;
+  }
+  list.innerHTML = sharedHistory.map(h => `
+    <div class="history-item">
+      <span>${escapeHtml(h.emoji)}</span>
+      <span style="flex:1;font-weight:600">${escapeHtml(h.label)}</span>
+      <span class="history-who">${escapeHtml(h.who || 'Love')}</span>
+      <span style="color:var(--text-muted);font-size:0.76rem">${escapeHtml(h.time)}</span>
+    </div>
+  `).join('');
+}
+
+function renderCustomChips() {
+  const wrap = document.getElementById('customChips');
+  wrap.innerHTML = customOptions.map((opt, idx) => `
+    <span class="custom-chip">
+      ${escapeHtml(opt)}
+      <button type="button" data-idx="${idx}" title="Remove">×</button>
+    </span>
+  `).join('');
+
+  wrap.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (customOptions.length <= 2) {
+        showToast('Keep at least 2 options! 🎡', 'info');
+        return;
+      }
+      customOptions.splice(Number(btn.dataset.idx), 1);
+      renderCustomChips();
+      drawWheel(currentAngle);
+      syncCustomOptions();
+    });
+  });
+}
+
+function syncCustomOptions() {
+  if (rt) {
+    rt.broadcast('custom_update', { mode, customOptions });
+    rt.saveSnapshot({ mode, customOptions, history: sharedHistory });
+  }
+}
+
+function switchMode(newMode, broadcastIt = true) {
+  if (spinning) return;
+  mode = newMode;
+  document.querySelectorAll('.mode-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.mode === newMode);
+  });
+  document.getElementById('customPanel').classList.toggle('hidden', newMode !== 'custom');
+  lastWinnerIdx = -1;
+  drawWheel(currentAngle);
+  if (broadcastIt && rt) syncCustomOptions();
+}
+
+document.getElementById('spinBtn').addEventListener('click', spinWheel);
+canvas.addEventListener('click', spinWheel);
+document.getElementById('closeResultBtn').addEventListener('click', closeResult);
+document.getElementById('spinAgainBtn').addEventListener('click', () => { closeResult(); spinWheel(); });
+document.getElementById('resultModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeResult(); });
+
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchMode(tab.dataset.mode, true));
+});
+
+function addCustomOption() {
+  const input = document.getElementById('customOptionInput');
+  const val = input.value.trim();
+  if (!val) return;
+  if (customOptions.length >= 10) {
+    showToast('Max 10 options on wheel! ✨', 'info');
+    return;
+  }
+  customOptions.push(val);
+  input.value = '';
+  renderCustomChips();
+  drawWheel(currentAngle);
+  syncCustomOptions();
+}
+
+document.getElementById('customAddBtn').addEventListener('click', addCustomOption);
+document.getElementById('customOptionInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addCustomOption(); }
+});
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    customOptions = [...CUSTOM_PRESETS[btn.dataset.preset]];
+    renderCustomChips();
+    drawWheel(currentAngle);
+    syncCustomOptions();
+    showToast('Loaded preset choices! 🎡');
+  });
+});
+
+document.getElementById('clearHistoryBtn').addEventListener('click', async () => {
+  sharedHistory = [];
+  localStorage.removeItem('wheel_history_v2');
+  renderHistory();
+  if (rt) {
+    rt.broadcast('clear_history', {});
+    await rt.saveSnapshot({ mode, customOptions, history: [] });
+  }
+});
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  if (!currentUser) return;
+
+  renderCustomChips();
+  drawWheel(0);
+  renderHistory();
+
+  rt = await createRealtimeGame({
+    gameId: 'wheel',
+    gameTitle: 'Love Wheel 🎡',
+    pagePath: 'pages/games/wheel.html',
+    user: currentUser,
+    onEvent: (eventName, data, sender) => {
+      if (eventName === 'spin') {
+        if (data.mode === 'custom' && Array.isArray(data.customOptions)) {
+          customOptions = data.customOptions;
+          renderCustomChips();
+        }
+        if (data.mode && data.mode !== mode) {
+          switchMode(data.mode, false);
+        }
+        const segs = getActiveSegments();
+        runSpinAnimation({
+          targetSegment: data.targetSegment,
+          jitterFactor: data.jitterFactor,
+          extraSpins: data.extraSpins,
+          duration: data.duration,
+          spinnerName: data.spinnerName || sender.senderName,
+          fromRemote: true,
+        });
+        setTimeout(() => {
+          const landedIdx = getSliceAtPointer(currentAngle, segs.length);
+          const landedSeg = segs[landedIdx];
+          if (landedSeg) {
+            sharedHistory.unshift({
+              label: landedSeg.label,
+              emoji: landedSeg.emoji,
+              who: data.spinnerName || sender.senderName,
+              time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+            });
+            if (sharedHistory.length > 10) sharedHistory.pop();
+            localStorage.setItem('wheel_history_v2', JSON.stringify(sharedHistory));
+            renderHistory();
+          }
+        }, data.duration + 120);
+      } else if (eventName === 'custom_update') {
+        if (Array.isArray(data.customOptions)) {
+          customOptions = data.customOptions;
+          renderCustomChips();
+        }
+        if (data.mode) switchMode(data.mode, false);
+        rt.showLiveBanner(`${sender.senderName} updated the wheel options! ✨`);
+      } else if (eventName === 'clear_history') {
+        sharedHistory = [];
+        localStorage.removeItem('wheel_history_v2');
+        renderHistory();
+      }
+    },
+    onStateSync: (snap) => {
+      if (Array.isArray(snap?.history) && snap.history.length) {
+        sharedHistory = snap.history;
+        localStorage.setItem('wheel_history_v2', JSON.stringify(sharedHistory));
+        renderHistory();
+      }
+      if (Array.isArray(snap?.customOptions)) {
+        customOptions = snap.customOptions;
+        renderCustomChips();
+      }
+      if (snap?.mode) switchMode(snap.mode, false);
+    },
+  });
+
+  const latest = await rt.loadLatestSnapshot();
+  if (latest) {
+    if (Array.isArray(latest.history) && latest.history.length) {
+      sharedHistory = latest.history;
+      localStorage.setItem('wheel_history_v2', JSON.stringify(sharedHistory));
+      renderHistory();
+    }
+    if (Array.isArray(latest.customOptions)) {
+      customOptions = latest.customOptions;
+      renderCustomChips();
+    }
+    if (latest.mode) switchMode(latest.mode, false);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

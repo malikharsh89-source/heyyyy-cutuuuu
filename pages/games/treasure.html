@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Romantic Treasure Hunt 🗺️ — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .treasure-page { min-height: 100vh; background: linear-gradient(135deg, #fff8e7 0%, #fff0f5 100%); padding: 1.5rem 1.2rem 3rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1rem; font-weight: 600; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.3rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 1.2rem; }
+
+  .map-progress { max-width: 440px; margin: 0 auto 1.6rem; }
+  .path-container { display: flex; align-items: center; justify-content: center; gap: 0.3rem; flex-wrap: wrap; }
+  .path-step { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+  .step-circle { width: 42px; height: 42px; border-radius: 50%; border: 3px solid #fce7f3; background: white; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; transition: all 0.4s; }
+  .step-circle.done { background: var(--gradient-love); border-color: transparent; box-shadow: 0 4px 15px rgba(244,114,182,0.4); }
+  .step-circle.current { border-color: #f472b6; box-shadow: 0 0 0 4px rgba(244,114,182,0.2); animation: pulse-ring 1.5s ease-in-out infinite; }
+  @keyframes pulse-ring { 0%,100%{box-shadow:0 0 0 4px rgba(244,114,182,0.2)} 50%{box-shadow:0 0 0 8px rgba(244,114,182,0.1)} }
+  .step-line { width: 16px; height: 2px; background: #fce7f3; }
+  .step-line.done { background: var(--rose); }
+
+  .clue-card { background: white; border-radius: 24px; padding: 1.7rem; max-width: 430px; margin: 0 auto 1.5rem; box-shadow: 0 8px 30px rgba(0,0,0,0.09); border: 2px solid #fce7f3; }
+  .clue-number { font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--rose); font-weight: 700; margin-bottom: 0.5rem; }
+  .clue-emoji { font-size: 3rem; margin-bottom: 0.8rem; text-align: center; }
+  .clue-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--rose-dark); margin-bottom: 0.7rem; text-align: center; }
+  .clue-text { font-family: 'Lora', serif; font-size: 0.98rem; color: var(--text-dark); line-height: 1.7; margin-bottom: 1.1rem; font-style: italic; text-align: center; }
+
+  .clue-answer-row { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+  .clue-input { flex: 1; padding: 0.75rem 1rem; border: 2px solid #fce7f3; border-radius: 14px; font-size: 0.95rem; outline: none; }
+  .clue-input:focus { border-color: var(--rose); }
+  .clue-submit-btn { background: var(--gradient-love); color: white; border: none; border-radius: 14px; padding: 0 1.2rem; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+
+  .clue-feedback { font-size: 0.85rem; font-weight: 600; text-align: center; min-height: 1.3rem; margin-bottom: 0.7rem; }
+  .clue-feedback.err { color: #dc2626; }
+  .clue-feedback.ok { color: #16a34a; }
+
+  .clue-hint-box { background: rgba(244,114,182,0.08); border-radius: 12px; padding: 0.8rem 1rem; font-size: 0.85rem; color: var(--rose-dark); margin-top: 0.7rem; display: none; }
+  .clue-hint-box.show { display: block; }
+  .hint-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  .hint-btn { background: #fff0f5; color: var(--rose-dark); border: 1px solid #f9a8d4; padding: 0.45rem 0.9rem; border-radius: 50px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+
+  .final-reward { display: none; background: linear-gradient(135deg, #fce7f3, #f3e8ff); border-radius: 24px; padding: 2rem; max-width: 430px; margin: 0 auto; text-align: center; border: 2px solid #f9a8d4; box-shadow: 0 8px 30px rgba(244,114,182,0.2); }
+  .final-reward.show { display: block; animation: fade-in 0.6s ease; }
+  .reward-emoji { font-size: 4rem; margin-bottom: 1rem; animation: bounce 1s ease infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .reward-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--rose-dark); margin-bottom: 1rem; }
+  .reward-text { font-family: 'Lora', serif; font-size: 1rem; color: var(--text-dark); line-height: 1.7; margin-bottom: 1.5rem; }
+  .restart-btn { background: white; color: var(--rose); border: 2px solid var(--rose); padding: 0.7rem 1.5rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="treasure-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">🗺️ Romantic Treasure Hunt</h1>
+  <p class="page-subtitle">Solve the riddles together in real-time to unlock the treasure! 💕</p>
+
+  <div class="map-progress" id="mapProgress"></div>
+  <div class="clue-card" id="clueCard"></div>
+  <div class="final-reward" id="finalReward">
+    <div class="reward-emoji">🏆</div>
+    <h2 class="reward-title">You Found the Treasure! 🎉</h2>
+    <p class="reward-text">The real treasure was never hidden in this website, Cutuuu. The real treasure is you — your laugh, your kindness, your love. That is the most precious thing in my universe. ❤️<br><br>Thank you for going on this adventure together. I love you more than words can say. — Harsh 💕</p>
+    <button type="button" class="restart-btn" id="restartHuntBtn">🔄 Play Again</button>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+import { createRealtimeGame, safeQuery } from '../../js/realtime-games.js';
+
+const CLUES = [
+  {
+    emoji: '📅',
+    title: 'Clue 1 — The Day It All Began',
+    text: '"In which month of 2024 did Harsh and Cutuuu first meet?"',
+    hint: '💡 Hint: Think spring... 30 _____ 2024 🌸',
+    answers: ['march', 'mar', '30 march', '30 march 2024', '03'],
+    placeholder: 'Type month name (e.g. March)...'
+  },
+  {
+    emoji: '🧸',
+    title: 'Clue 2 — Our Little Teddy',
+    text: '"Our cute teddy bear shares its name with a sweet warm spice. Who am I?"',
+    hint: '💡 Hint: Starts with C... C _ n n _ m _ n 🍂',
+    answers: ['cinnamon', 'cinamon'],
+    placeholder: 'Type teddy name...'
+  },
+  {
+    emoji: '🏔️',
+    title: 'Clue 3 — Mountains & Hot Chocolate',
+    text: '"Which snowy mountain town is on our dream travel list together?"',
+    hint: '💡 Hint: Famous hill station in Himachal — S h _ m _ a 🏔️',
+    answers: ['shimla', 'simla'],
+    placeholder: 'Type city name...'
+  },
+  {
+    emoji: '👑',
+    title: 'Clue 4 — The Special Name',
+    text: '"What is Harsh\'s favourite cute nickname for his favourite girl?"',
+    hint: '💡 Hint: Literally the name of this whole universe! ❤️',
+    answers: ['cutuuu', 'cutu', 'cutuu', 'cutuuuu', 'bhagyawan'],
+    placeholder: 'Type the nickname...'
+  },
+  {
+    emoji: '💌',
+    title: 'Clue 5 — Words for Every Mood',
+    text: '"Finish the title of the 7 special envelopes: \'_____ When...\'"',
+    hint: '💡 Hint: You do this to a door or an envelope! 📬',
+    answers: ['open', 'open when'],
+    placeholder: 'Type the missing word...'
+  },
+  {
+    emoji: '❤️',
+    title: 'Final Clue — The Greatest Treasure',
+    text: '"What four-letter word is the whole reason Harsh built this entire universe for you?"',
+    hint: '💡 Hint: L _ V _ (or Pyaar) 💕',
+    answers: ['love', 'pyaar', 'pyar', 'ishq', 'you', 'cutuuu'],
+    placeholder: 'Type the final secret word...'
+  }
+];
+
+let currentUser = null;
+let rt = null;
+let currentClue = 0;
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  if (!currentUser) return;
+
+  currentClue = parseInt(localStorage.getItem('treasure_progress_v2') || '0', 10);
+  renderAll();
+
+  rt = await createRealtimeGame({
+    gameId: 'treasure',
+    gameTitle: 'Treasure Hunt 🗺️',
+    pagePath: 'pages/games/treasure.html',
+    user: currentUser,
+    onEvent: (eventName, data, sender) => {
+      if (eventName === 'clue_solved') {
+        currentClue = Math.max(currentClue, data.nextClue);
+        localStorage.setItem('treasure_progress_v2', String(currentClue));
+        renderAll();
+        rt.showLiveBanner(`${sender.senderName} solved Clue #${data.solvedNum}! 🎉`);
+      } else if (eventName === 'hunt_restart') {
+        currentClue = 0;
+        localStorage.setItem('treasure_progress_v2', '0');
+        renderAll();
+        rt.showLiveBanner(`${sender.senderName} restarted the Treasure Hunt! 🗺️`);
+      }
+    },
+    onStateSync: (snap) => {
+      if (typeof snap?.currentClue === 'number') {
+        currentClue = snap.currentClue;
+        localStorage.setItem('treasure_progress_v2', String(currentClue));
+        renderAll();
+      }
+    },
+  });
+
+  const { data } = await safeQuery(
+    supabase.from('treasure_progress').select('clue_id').eq('user_id', currentUser.id)
+  );
+  if (data && data.length > currentClue) {
+    currentClue = Math.min(data.length, CLUES.length);
+  }
+  const latest = await rt.loadLatestSnapshot();
+  if (latest && typeof latest.currentClue === 'number') {
+    currentClue = Math.max(currentClue, latest.currentClue);
+  }
+  renderAll();
+}
+
+function renderAll() {
+  renderMap();
+  if (currentClue >= CLUES.length) {
+    document.getElementById('clueCard').style.display = 'none';
+    document.getElementById('finalReward').classList.add('show');
+  } else {
+    document.getElementById('finalReward').classList.remove('show');
+    document.getElementById('clueCard').style.display = 'block';
+    renderClue();
+  }
+}
+
+function renderMap() {
+  const container = document.getElementById('mapProgress');
+  let html = '<div class="path-container">';
+  CLUES.forEach((clue, i) => {
+    const isDone = i < currentClue;
+    const isCurrent = i === currentClue;
+    html += `<div class="path-step"><div class="step-circle${isDone ? ' done' : isCurrent ? ' current' : ''}">${isDone ? '✅' : clue.emoji}</div></div>`;
+    if (i < CLUES.length - 1) html += `<div class="step-line${isDone ? ' done' : ''}"></div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderClue() {
+  const clue = CLUES[currentClue];
+  const card = document.getElementById('clueCard');
+  card.innerHTML = `
+    <div class="clue-number">Riddle ${currentClue + 1} of ${CLUES.length}</div>
+    <div class="clue-emoji">${clue.emoji}</div>
+    <h2 class="clue-title">${clue.title}</h2>
+    <p class="clue-text">${clue.text}</p>
+    <div class="clue-answer-row">
+      <input type="text" id="clueAnswerInput" class="clue-input" placeholder="${clue.placeholder}" autocomplete="off">
+      <button type="button" class="clue-submit-btn" id="checkClueBtn">Unlock 🔓</button>
+    </div>
+    <div class="clue-feedback" id="clueFeedback"></div>
+    <div class="hint-actions">
+      <button type="button" class="hint-btn" id="toggleHintBtn">💡 Show Hint</button>
+      <span style="font-size:0.75rem;color:var(--text-muted)">Type answer & press Unlock</span>
+    </div>
+    <div class="clue-hint-box" id="clueHintBox">${clue.hint}</div>
+  `;
+
+  document.getElementById('toggleHintBtn').addEventListener('click', () => {
+    document.getElementById('clueHintBox').classList.toggle('show');
+  });
+  document.getElementById('checkClueBtn').addEventListener('click', checkAnswer);
+  document.getElementById('clueAnswerInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); }
+  });
+}
+
+async function checkAnswer() {
+  const input = document.getElementById('clueAnswerInput');
+  const fb = document.getElementById('clueFeedback');
+  const val = input.value.trim().toLowerCase();
+
+  if (!val) {
+    fb.textContent = 'Type your answer first! 🥺';
+    fb.className = 'clue-feedback err';
+    return;
+  }
+
+  const clue = CLUES[currentClue];
+  const isCorrect = clue.answers.some(ans => val === ans || val.includes(ans));
+
+  if (!isCorrect) {
+    fb.textContent = 'Hmm, not quite! Try again or tap "Show Hint" 💡';
+    fb.className = 'clue-feedback err';
+    input.focus();
+    return;
+  }
+
+  fb.textContent = '🎉 Correct! Unlocking next clue...';
+  fb.className = 'clue-feedback ok';
+  showToast(`🎉 Clue ${currentClue + 1} unlocked!`);
+
+  const solvedNum = currentClue + 1;
+  await safeQuery(
+    supabase.from('treasure_progress').upsert(
+      { user_id: currentUser.id, clue_id: 'clue_' + solvedNum, found_at: new Date().toISOString() },
+      { onConflict: 'user_id,clue_id' }
+    )
+  );
+
+  currentClue++;
+  localStorage.setItem('treasure_progress_v2', String(currentClue));
+
+  if (rt) {
+    rt.broadcast('clue_solved', { solvedNum, nextClue: currentClue });
+    await rt.saveSnapshot({ currentClue });
+    if (currentClue >= CLUES.length) {
+      await rt.recordScore('treasure_hunt', CLUES.length, CLUES.length, { completed: true });
+    }
+  }
+
+  setTimeout(() => renderAll(), 750);
+}
+
+document.getElementById('restartHuntBtn').addEventListener('click', async () => {
+  if (!confirm('Start the treasure hunt again from Clue 1?')) return;
+  currentClue = 0;
+  localStorage.setItem('treasure_progress_v2', '0');
+  await safeQuery(supabase.from('treasure_progress').delete().eq('user_id', currentUser.id));
+  renderAll();
+  if (rt) {
+    rt.broadcast('hunt_restart', {});
+    await rt.saveSnapshot({ currentClue: 0 });
+  }
+});
+
+init();
+</script>
+</body>
+</html>

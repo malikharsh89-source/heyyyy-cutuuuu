@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Love Quiz 💗 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .quiz-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 100%); display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1.2rem 3rem; }
+  .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1rem; font-weight: 600; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.3rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 1.2rem; }
+
+  .mode-tabs { display: flex; gap: 0.65rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.4rem; }
+  .mode-tab { padding: 0.58rem 1.2rem; border-radius: 50px; border: 2px solid #fce7f3; background: white; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); transition: all 0.2s; }
+  .mode-tab.active { background: var(--gradient-love); color: white; border-color: transparent; box-shadow: 0 4px 14px rgba(244,114,182,0.3); }
+  .mode-panel { width: 100%; max-width: 460px; display: none; }
+  .mode-panel.active { display: block; }
+
+  .quiz-progress { width: 100%; margin-bottom: 1.2rem; }
+  .progress-bar { height: 8px; background: #fce7f3; border-radius: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--gradient-love); border-radius: 20px; transition: width 0.5s ease; }
+  .progress-label { display: flex; justify-content: space-between; margin-top: 0.4rem; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+
+  .question-card { background: white; border-radius: 24px; padding: 1.8rem; width: 100%; box-shadow: 0 8px 36px rgba(244,114,182,0.15); border: 2px solid #fce7f3; margin-bottom: 1.2rem; }
+  .question-emoji { font-size: 2.5rem; text-align: center; display: block; margin-bottom: 0.8rem; }
+  .question-text { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--rose-dark); line-height: 1.5; text-align: center; margin-bottom: 1.3rem; }
+  .options-grid { display: flex; flex-direction: column; gap: 0.75rem; }
+  .option-btn { width: 100%; text-align: left; background: white; border: 2px solid #fce7f3; border-radius: 14px; padding: 0.85rem 1.1rem; cursor: pointer; font-size: 0.94rem; color: var(--text-dark); transition: all 0.2s; display: flex; align-items: center; gap: 0.8rem; font-weight: 500; }
+  .option-btn:hover:not(.disabled) { background: #fff0f5; border-color: #f9a8d4; transform: translateX(4px); }
+  .option-btn.selected { background: #fdf2f8; border-color: #ec4899; color: #9d174d; font-weight: 600; }
+  .option-btn.correct { background: #dcfce7; border-color: #34d399; color: #16a34a; }
+  .option-btn.incorrect { background: #fef2f2; border-color: #f87171; color: #dc2626; }
+  .option-btn.disabled { pointer-events: none; }
+  .option-letter { width: 28px; height: 28px; border-radius: 50%; background: #fce7f3; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: var(--rose); flex-shrink: 0; }
+
+  .feedback { background: rgba(244,114,182,0.09); border-radius: 14px; padding: 0.9rem 1.1rem; font-size: 0.9rem; color: var(--rose-dark); line-height: 1.5; margin-top: 1rem; margin-bottom: 1rem; display: none; }
+  .next-btn { width: 100%; background: var(--gradient-love); color: white; border: none; padding: 0.95rem; border-radius: 50px; font-size: 1rem; font-weight: 700; cursor: pointer; display: none; transition: all 0.3s; }
+  .next-btn.show { display: block; }
+
+  .duel-status-bar { display: flex; justify-content: space-between; align-items: center; background: white; border-radius: 16px; padding: 0.7rem 1rem; border: 1.5px solid #fce7f3; margin-bottom: 1rem; font-size: 0.82rem; font-weight: 600; color: var(--rose-dark); }
+  .duel-reveal { margin-top: 1rem; background: linear-gradient(135deg, #fdf2f8, #f3e8ff); border-radius: 16px; padding: 1rem; border: 1.5px solid #f9a8d4; text-align: center; }
+  .duel-reveal.hidden { display: none; }
+  .duel-answers-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.7rem 0; }
+  .duel-ans-pill { background: white; border-radius: 12px; padding: 0.6rem; font-size: 0.82rem; border: 1px solid #fce7f3; }
+  .duel-custom-box { background: white; border-radius: 20px; padding: 1rem; border: 1.5px solid #fce7f3; margin-top: 1rem; }
+  .duel-custom-box input { width: 100%; padding: 0.6rem 0.85rem; border: 1.5px solid #fce7f3; border-radius: 12px; font-size: 0.88rem; margin-bottom: 0.5rem; outline: none; }
+  .duel-custom-box input:focus { border-color: var(--rose); }
+
+  .results-card { background: white; border-radius: 28px; padding: 2.2rem 1.8rem; width: 100%; text-align: center; box-shadow: 0 8px 40px rgba(244,114,182,0.2); border: 2px solid #fce7f3; display: none; }
+  .results-card.show { display: block; animation: fade-in 0.5s ease; }
+  .results-emoji { font-size: 3.8rem; margin-bottom: 0.8rem; }
+  .results-score { font-family: 'Playfair Display', serif; font-size: 2.4rem; color: var(--rose-dark); margin-bottom: 0.4rem; }
+  .results-label { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.9rem; font-weight: 600; }
+  .results-message { font-family: 'Lora', serif; font-size: 1rem; color: var(--text-dark); line-height: 1.6; margin-bottom: 1.4rem; }
+  .restart-btn { background: var(--gradient-love); color: white; border: none; padding: 0.9rem 2rem; border-radius: 50px; font-size: 0.98rem; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="quiz-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">💗 Love Quiz</h1>
+  <p class="page-subtitle">Play Solo OR do a Real-Time Couple Sync Duel together! ⚡</p>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-tab active" data-mode="duel">⚡ Live Couple Sync</button>
+    <button type="button" class="mode-tab" data-mode="solo">💝 Classic Quiz (10 Qs)</button>
+  </div>
+
+  <!-- ═══ MODE 1: LIVE COUPLE SYNC DUEL ═══ -->
+  <div class="mode-panel active" id="panel-duel">
+    <div class="duel-status-bar">
+      <span id="duelRoundLabel">Question 1 of 7</span>
+      <span id="duelSyncScore">💞 Sync Matches: 0</span>
+    </div>
+
+    <div class="question-card" id="duelCard">
+      <span class="question-emoji" id="duelEmoji">⚡</span>
+      <div class="question-text" id="duelQuestionText"></div>
+      <div class="options-grid" id="duelOptionsGrid"></div>
+      <div class="duel-reveal hidden" id="duelRevealBox">
+        <div id="duelRevealHeadline" style="font-weight:700;color:var(--rose-dark);font-size:1rem"></div>
+        <div class="duel-answers-row" id="duelAnswersRow"></div>
+        <button type="button" class="next-btn show" id="duelNextBtn">Next Sync Question →</button>
+      </div>
+    </div>
+
+    <div class="results-card" id="duelResultsCard">
+      <div class="results-emoji" id="duelResEmoji">💞</div>
+      <div class="results-score" id="duelResScore"></div>
+      <div class="results-label" id="duelResLabel"></div>
+      <div class="results-message" id="duelResMsg"></div>
+      <button type="button" class="restart-btn" id="duelRestartBtn">🔄 Play Live Duel Again</button>
+    </div>
+
+    <div class="duel-custom-box">
+      <div style="font-size:0.82rem;font-weight:700;color:var(--rose-dark);margin-bottom:0.5rem">✨ Ask Your Own Live Question:</div>
+      <input type="text" id="customQInput" placeholder="Question (e.g. Momos or Pizza tonight?)" maxlength="100">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem">
+        <input type="text" id="customOptA" placeholder="Option 1" maxlength="40">
+        <input type="text" id="customOptB" placeholder="Option 2" maxlength="40">
+      </div>
+      <button type="button" class="restart-btn" id="sendCustomQBtn" style="width:100%;padding:0.65rem">Send Live to Partner 🎯</button>
+    </div>
+  </div>
+
+  <!-- ═══ MODE 2: CLASSIC SOLO QUIZ ═══ -->
+  <div class="mode-panel" id="panel-solo">
+    <div class="quiz-progress" id="progressWrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-label"><span id="qNum">Question 1 of 10</span><span id="scoreLabel">Score: 0</span></div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <span class="question-emoji" id="qEmoji"></span>
+      <div class="question-text" id="qText"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback" id="feedbackEl"></div>
+      <button type="button" class="next-btn" id="nextBtn">Next Question →</button>
+    </div>
+
+    <div class="results-card" id="resultsCard">
+      <div class="results-emoji" id="resultsEmoji"></div>
+      <div class="results-score" id="resultsScore"></div>
+      <div class="results-label" id="resultsLabel"></div>
+      <div class="results-message" id="resultsMessage"></div>
+      <button type="button" class="restart-btn" id="restartSoloBtn">🔄 Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { requireAuth } from '../../js/auth.js';
+import { showToast } from '../../js/supabase-client.js';
+import { createRealtimeGame, escapeHtml } from '../../js/realtime-games.js';
+
+const user = await requireAuth('../../login.html');
+if (!user) throw new Error('Unauthenticated');
+
+let rt = null;
+
+// ── Mode Switcher ──
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const m = tab.dataset.mode;
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t === tab));
+    document.querySelectorAll('.mode-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + m));
+  });
+});
+
+// ═══════════════════════════════════════════════════════════
+// MODE 1: LIVE COUPLE SYNC DUEL
+// ═══════════════════════════════════════════════════════════
+const DUEL_QUESTIONS = [
+  { emoji: '🥺', text: 'Who usually says "sorry" first after a cute fight?', options: ['Harsh ❤️', 'Cutuuu 💕', 'Both at the same time 🤝'] },
+  { emoji: '🍕', text: 'If we order food right now, what are we picking?', options: ['Pizza / Pasta 🍕', 'Momos / Street food 🥟', 'Biryani / Indian 🍛', 'Dessert / Ice Cream 🍨'] },
+  { emoji: '😴', text: 'Who falls asleep first on late-night calls?', options: ['Harsh 😴', 'Cutuuu 😴', 'Neither — we talk all night! 🌙'] },
+  { emoji: '🏔️', text: 'Dream weekend getaway together?', options: ['Cozy Mountains (Shimla) 🏔️', 'Sunset Beach 🏖️', 'Long Drive + Chai ☕🚗', 'Stay-in Movie Marathon 🎬'] },
+  { emoji: '🎭', text: 'Who is more dramatic (in a cute way)?', options: ['Cutuuu (100% 😅)', 'Harsh 😂', 'Equally dramatic 💕'] },
+  { emoji: '💌', text: 'What makes us smile fastest when upset?', options: ['Tight Hug 🧸', 'Sweet Long Paragraph 💌', 'Funny Memes / Jokes 😂', 'Surprise Food 🍫'] },
+  { emoji: '❤️', text: 'How much do we love each other?', options: ['To the moon & back 🌙', 'Infinity times infinity ♾️', 'More than words can ever say 💕'] },
+];
+
+let duelQueue = [...DUEL_QUESTIONS];
+let duelIdx = 0;
+let duelMatches = 0;
+let duelMyPick = null;
+let duelPartnerPick = null;
+let duelRevealed = false;
+
+function renderDuel() {
+  if (duelIdx >= duelQueue.length) {
+    showDuelResults();
+    return;
+  }
+  document.getElementById('duelCard').style.display = 'block';
+  document.getElementById('duelResultsCard').classList.remove('show');
+
+  const q = duelQueue[duelIdx];
+  document.getElementById('duelRoundLabel').textContent = `Question ${duelIdx + 1} of ${duelQueue.length}`;
+  document.getElementById('duelSyncScore').textContent = `💞 Sync Matches: ${duelMatches}`;
+  document.getElementById('duelEmoji').textContent = q.emoji || '⚡';
+  document.getElementById('duelQuestionText').textContent = q.text;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const grid = document.getElementById('duelOptionsGrid');
+  grid.innerHTML = q.options.map((opt, i) => `
+    <button type="button" class="option-btn${duelMyPick === i ? ' selected' : ''}${duelMyPick !== null ? ' disabled' : ''}" data-idx="${i}">
+      <div class="option-letter">${letters[i] || i + 1}</div>
+      <span>${escapeHtml(opt)}</span>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', () => lockDuelChoice(Number(btn.dataset.idx)));
+  });
+
+  const revealBox = document.getElementById('duelRevealBox');
+  if (duelMyPick !== null && duelPartnerPick !== null) {
+    duelRevealed = true;
+    const matched = duelMyPick === duelPartnerPick;
+    document.getElementById('duelRevealHeadline').textContent = matched
+      ? '🎉 PERFECT SYNC! You both picked the EXACT same thing! 💕'
+      : '😄 Different picks — cute! Here is what you both chose:';
+    document.getElementById('duelAnswersRow').innerHTML = `
+      <div class="duel-ans-pill"><strong>You:</strong><br>${escapeHtml(q.options[duelMyPick] || '—')}</div>
+      <div class="duel-ans-pill"><strong>${escapeHtml(rt?.partnerName || 'Partner')}:</strong><br>${escapeHtml(q.options[duelPartnerPick] || '—')}</div>
+    `;
+    revealBox.classList.remove('hidden');
+  } else if (duelMyPick !== null) {
+    document.getElementById('duelRevealHeadline').textContent = `🔒 Locked in! Waiting for ${rt?.partnerName || 'partner'} to pick...`;
+    document.getElementById('duelAnswersRow').innerHTML = `
+      <div class="duel-ans-pill"><strong>Your pick:</strong><br>${escapeHtml(q.options[duelMyPick])}</div>
+      <div class="duel-ans-pill"><strong>${escapeHtml(rt?.partnerName || 'Partner')}:</strong><br>⏳ Thinking...</div>
+    `;
+    document.getElementById('duelNextBtn').classList.remove('show');
+    revealBox.classList.remove('hidden');
+  } else {
+    revealBox.classList.add('hidden');
+  }
+  if (duelMyPick !== null && duelPartnerPick !== null) {
+    document.getElementById('duelNextBtn').classList.add('show');
+  }
+}
+
+async function lockDuelChoice(choiceIdx) {
+  if (duelMyPick !== null) return;
+  duelMyPick = choiceIdx;
+
+  if (duelPartnerPick !== null && duelMyPick === duelPartnerPick) {
+    duelMatches++;
+    showToast('🎉 Sync Match! +1 💕');
+  }
+  renderDuel();
+
+  if (rt) {
+    rt.broadcast('duel_pick', { idx: duelIdx, choice: choiceIdx, senderName: rt.myName });
+    await rt.saveSnapshot(getDuelSnapshot());
+  }
+}
+
+document.getElementById('duelNextBtn').addEventListener('click', async () => {
+  duelIdx++;
+  duelMyPick = null;
+  duelPartnerPick = null;
+  duelRevealed = false;
+  renderDuel();
+  if (rt) {
+    rt.broadcast('duel_next', { idx: duelIdx, matches: duelMatches });
+    await rt.saveSnapshot(getDuelSnapshot());
+  }
+});
+
+function showDuelResults() {
+  document.getElementById('duelCard').style.display = 'none';
+  const pct = Math.round((duelMatches / duelQueue.length) * 100);
+  document.getElementById('duelResEmoji').textContent = pct >= 70 ? '💞' : '🥰';
+  document.getElementById('duelResScore').textContent = `${duelMatches}/${duelQueue.length} (${pct}%)`;
+  document.getElementById('duelResLabel').textContent = pct >= 70
+    ? 'Telepathic Couple Sync! 🔥❤️'
+    : 'Cute & Unique Duo! 💕';
+  document.getElementById('duelResMsg').textContent = pct >= 70
+    ? 'Same brain, same heart! You two are literally made for each other! 💍✨'
+    : 'Opposites attract, and matching hearts stay forever! Play again anytime! 🌸';
+  document.getElementById('duelResultsCard').classList.add('show');
+  if (rt) rt.recordScore('quiz_duel', duelMatches, duelQueue.length, { pct });
+}
+
+document.getElementById('duelRestartBtn').addEventListener('click', async () => {
+  duelQueue = [...DUEL_QUESTIONS];
+  duelIdx = 0;
+  duelMatches = 0;
+  duelMyPick = null;
+  duelPartnerPick = null;
+  duelRevealed = false;
+  renderDuel();
+  if (rt) {
+    rt.broadcast('duel_restart', {});
+    await rt.saveSnapshot(getDuelSnapshot());
+  }
+});
+
+document.getElementById('sendCustomQBtn').addEventListener('click', async () => {
+  const qText = document.getElementById('customQInput').value.trim();
+  const optA = document.getElementById('customOptA').value.trim();
+  const optB = document.getElementById('customOptB').value.trim();
+  if (!qText || !optA || !optB) {
+    showToast('Enter a question and both options! ✨', 'info');
+    return;
+  }
+  const customQ = { emoji: '💌', text: qText, options: [optA, optB] };
+  duelQueue.splice(duelIdx, 0, customQ);
+  duelMyPick = null;
+  duelPartnerPick = null;
+  document.getElementById('customQInput').value = '';
+  document.getElementById('customOptA').value = '';
+  document.getElementById('customOptB').value = '';
+  renderDuel();
+  showToast('Custom question sent live! 🎯');
+  if (rt) {
+    rt.broadcast('duel_custom_q', { q: customQ, idx: duelIdx });
+    await rt.saveSnapshot(getDuelSnapshot());
+  }
+});
+
+function getDuelSnapshot() {
+  const myKey = rt?.myRole === 'owner' ? 'H' : 'C';
+  const partnerKey = myKey === 'H' ? 'C' : 'H';
+  return {
+    queue: duelQueue,
+    idx: duelIdx,
+    matches: duelMatches,
+    picks: {
+      [myKey]: duelMyPick,
+      [partnerKey]: duelPartnerPick,
+    },
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODE 2: CLASSIC SOLO LOVE QUIZ
+// ═══════════════════════════════════════════════════════════
+const QUESTIONS = [
+  { emoji: '❤️', text: 'What date did Harsh and Cutuuu first meet?', options: ['30 March 2024', '5 November 2024', '14 February 2024', '1 January 2024'], correct: 0, feedback: 'Yes! 30 March 2024 — the day that changed everything! 🌸' },
+  { emoji: '💕', text: 'When did they officially become a couple?', options: ['30 March 2024', '5 November 2024', '31 October 2024', '25 December 2024'], correct: 1, feedback: '5 November 2024 — the best day! When we became officially ours. ❤️' },
+  { emoji: '🌸', text: "What is Harsh's nickname for his special girl?", options: ['Baby', 'Jaan', 'Cutuuu', 'Sweetheart'], correct: 2, feedback: 'Cutuuu — a name as special and unique as she is! 💕' },
+  { emoji: '🧸', text: 'What is the name of their little teddy bear?', options: ['Teddy', 'Cinnamon', 'Brownie', 'Honey'], correct: 1, feedback: 'Cinnamon 🍂 — warm, sweet, and always there for a hug!' },
+  { emoji: '🌍', text: 'What is one of their dream travel destinations?', options: ['Dubai', 'Shimla', 'Singapore', 'London'], correct: 1, feedback: 'Shimla 🏔️ — mountains, snow, and hot chocolate together sounds perfect!' },
+  { emoji: '💌', text: 'What is the main purpose of this website?', options: ['A social network', 'An online shop', 'A private digital universe made with love', 'A travel blog'], correct: 2, feedback: "This entire website is Harsh's love letter to Cutuuu — a private universe just for them! 💕" },
+  { emoji: '🔮', text: 'Which of these is a feature in the website?', options: ['Fortune of the Day', 'Stock Market Tracker', 'Weather App', 'Recipe Finder'], correct: 0, feedback: 'Fortune of the Day 🔮 — daily romantic messages from the universe! ✨' },
+  { emoji: '🌸', text: 'What is the Love Garden feature about?', options: ['Real gardening tips', 'Planting virtual flowers that grow with love', 'A plant identification app', 'Flower delivery service'], correct: 1, feedback: 'Virtual flowers that grow as you water them — just like love! 🌸💕' },
+  { emoji: '💝', text: 'How many reasons are in the "50 Reasons" jar?', options: ['25 reasons', '100 reasons', '50 reasons', '10 reasons'], correct: 2, feedback: '50 reasons — each one carefully written from the heart! ❤️' },
+  { emoji: '⭐', text: 'What is the most important thing Harsh wants Cutuuu to know?', options: ['That this website took a lot of work', 'That she is deeply, completely, and endlessly loved', 'That he is very good at coding', 'That love is complicated'], correct: 1, feedback: 'More than anything else — she is deeply, completely, and endlessly loved. Always. 💕✨' }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+  if (currentQ >= QUESTIONS.length) { showResults(); return; }
+  const q = QUESTIONS[currentQ];
+  document.getElementById('progressFill').style.width = ((currentQ / QUESTIONS.length) * 100) + '%';
+  document.getElementById('qNum').textContent = `Question ${currentQ + 1} of ${QUESTIONS.length}`;
+  document.getElementById('scoreLabel').textContent = `Score: ${score}`;
+  document.getElementById('qEmoji').textContent = q.emoji;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('feedbackEl').style.display = 'none';
+  document.getElementById('nextBtn').classList.remove('show');
+  answered = false;
+  const letters = ['A', 'B', 'C', 'D'];
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = q.options.map((opt, i) => `
+    <button type="button" class="option-btn" data-idx="${i}">
+      <div class="option-letter">${letters[i]}</div>
+      <span>${escapeHtml(opt)}</span>
+    </button>
+  `).join('');
+  grid.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', () => selectOption(Number(btn.dataset.idx)));
+  });
+}
+
+function selectOption(idx) {
+  if (answered) return;
+  answered = true;
+  const q = QUESTIONS[currentQ];
+  const btns = document.querySelectorAll('#optionsGrid .option-btn');
+  btns.forEach(b => b.classList.add('disabled'));
+  btns[idx].classList.add(idx === q.correct ? 'correct' : 'incorrect');
+  btns[q.correct].classList.add('correct');
+  if (idx === q.correct) {
+    score++;
+    document.getElementById('scoreLabel').textContent = `Score: ${score}`;
+  }
+  const fb = document.getElementById('feedbackEl');
+  fb.textContent = (idx === q.correct ? '✅ Correct! ' : '❌ Not quite! ') + q.feedback;
+  fb.style.display = 'block';
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => { currentQ++; showQuestion(); });
+
+async function showResults() {
+  document.getElementById('questionCard').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+  const pct = (score / QUESTIONS.length) * 100;
+  let emoji, label, message;
+  if (pct >= 90) { emoji = '🏆'; label = 'Perfect Score! You know us SO well!'; message = 'You got everything right! This just proves what I already knew — you pay attention, you care, and you are absolutely amazing. I love you so much, Cutuuu. ❤️'; }
+  else if (pct >= 70) { emoji = '🌟'; label = 'Wonderful! You know us really well!'; message = 'Such a great score! You know so much about us — and that makes my heart so full. Keep exploring the universe, beautiful! 💕'; }
+  else if (pct >= 50) { emoji = '💕'; label = 'Good effort! Getting to know us better!'; message = 'Not bad at all! The more time we spend together, the more we learn about each other. Want to try again? I believe in you! 🌸'; }
+  else { emoji = '🥰'; label = 'Learning more about us!'; message = 'Score does not matter — just knowing you are here makes everything perfect. Try again and discover new things about our universe! 💕'; }
+
+  document.getElementById('resultsEmoji').textContent = emoji;
+  document.getElementById('resultsScore').textContent = `${score}/${QUESTIONS.length}`;
+  document.getElementById('resultsLabel').textContent = label;
+  document.getElementById('resultsMessage').textContent = message;
+  document.getElementById('resultsCard').classList.add('show');
+  if (rt) await rt.recordScore('quiz', score, QUESTIONS.length, { total: QUESTIONS.length });
+}
+
+document.getElementById('restartSoloBtn').addEventListener('click', () => {
+  currentQ = 0; score = 0; answered = false;
+  document.getElementById('questionCard').style.display = 'block';
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('resultsCard').classList.remove('show');
+  showQuestion();
+});
+
+async function init() {
+  renderDuel();
+  showQuestion();
+
+  rt = await createRealtimeGame({
+    gameId: 'quiz',
+    gameTitle: 'Love Quiz 💗',
+    pagePath: 'pages/games/quiz.html',
+    user,
+    onEvent: (eventName, data, sender) => {
+      if (eventName === 'duel_pick') {
+        if (data.idx === duelIdx) {
+          duelPartnerPick = data.choice;
+          if (duelMyPick !== null && duelMyPick === duelPartnerPick) {
+            duelMatches++;
+            showToast('🎉 Sync Match! +1 💕');
+          }
+          renderDuel();
+          rt.showLiveBanner(`${sender.senderName} locked in their answer! 🔒`);
+        }
+      } else if (eventName === 'duel_next') {
+        duelIdx = data.idx;
+        duelMatches = data.matches ?? duelMatches;
+        duelMyPick = null;
+        duelPartnerPick = null;
+        duelRevealed = false;
+        renderDuel();
+      } else if (eventName === 'duel_restart') {
+        duelQueue = [...DUEL_QUESTIONS];
+        duelIdx = 0; duelMatches = 0; duelMyPick = null; duelPartnerPick = null;
+        renderDuel();
+        rt.showLiveBanner(`${sender.senderName} started a new Live Sync Duel! ⚡`);
+      } else if (eventName === 'duel_custom_q') {
+        duelQueue.splice(data.idx, 0, data.q);
+        duelIdx = data.idx;
+        duelMyPick = null;
+        duelPartnerPick = null;
+        renderDuel();
+        rt.showLiveBanner(`${sender.senderName} asked a custom question! 💌`);
+      }
+    },
+  });
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Scratch & Reveal 🎁 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .scratch-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 100%); padding: 1.5rem 1.2rem 3rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1rem; font-weight: 600; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.3rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 1.2rem; }
+
+  .custom-scratch-box { max-width: 440px; margin: 0 auto 1.4rem; background: white; border-radius: 20px; padding: 1rem; border: 2px solid #fce7f3; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+  .custom-scratch-title { font-size: 0.82rem; font-weight: 700; color: var(--rose-dark); margin-bottom: 0.6rem; }
+  .custom-scratch-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .custom-scratch-row select { padding: 0.55rem; border: 2px solid #fce7f3; border-radius: 12px; font-size: 1rem; background: #fff5f8; outline: none; }
+  .custom-scratch-row input { flex: 1; min-width: 150px; padding: 0.55rem 0.85rem; border: 2px solid #fce7f3; border-radius: 12px; font-size: 0.9rem; outline: none; }
+  .custom-scratch-row input:focus { border-color: var(--rose); }
+  .send-scratch-btn { background: var(--gradient-love); color: white; border: none; border-radius: 12px; padding: 0.55rem 1rem; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; max-width: 440px; margin: 0 auto; }
+  .scratch-card-wrap { position: relative; }
+  .scratch-card { background: white; border-radius: 20px; padding: 0.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.09); border: 2px solid #fce7f3; overflow: hidden; position: relative; }
+  .scratch-card-label { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--rose); letter-spacing: 0.5px; padding: 0.35rem 0 0.3rem; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .canvas-container { position: relative; height: 140px; }
+  canvas.scratch-canvas { display: block; cursor: crosshair; border-radius: 12px; touch-action: none; width: 100%; height: 140px; position: relative; z-index: 2; }
+  .reveal-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; padding: 0.6rem; text-align: center; z-index: 1; }
+  .reveal-emoji { font-size: 2rem; margin-bottom: 0.3rem; }
+  .reveal-text { font-family: 'Dancing Script', cursive; font-size: 1rem; color: var(--rose-dark); line-height: 1.28; word-break: break-word; }
+  .scratched-badge { position: absolute; top: 0.45rem; right: 0.45rem; background: linear-gradient(135deg, #f472b6, #c084fc); color: white; font-size: 0.65rem; padding: 0.2rem 0.5rem; border-radius: 10px; font-weight: 600; z-index: 3; }
+  .reset-btn { display: block; margin: 1.8rem auto 0; background: rgba(244,114,182,0.15); color: var(--rose-dark); font-weight: 600; border: none; padding: 0.7rem 1.5rem; border-radius: 50px; font-size: 0.9rem; cursor: pointer; }
+  .progress-text { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 1.1rem; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="scratch-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">🎁 Scratch & Reveal</h1>
+  <p class="page-subtitle">Scratch cards OR send a custom live scratch surprise to each other! 💫</p>
+
+  <div class="custom-scratch-box">
+    <div class="custom-scratch-title">✨ Create a Live Scratch Card for Your Partner:</div>
+    <div class="custom-scratch-row">
+      <select id="customEmoji">
+        <option value="💌">💌</option>
+        <option value="💋">💋</option>
+        <option value="🧸">🧸</option>
+        <option value="🌹">🌹</option>
+        <option value="🍕">🍕</option>
+        <option value="🎁">🎁</option>
+      </select>
+      <input type="text" id="customMsgInput" placeholder="Write secret surprise..." maxlength="60">
+      <button type="button" class="send-scratch-btn" id="sendScratchBtn">Send 🎁</button>
+    </div>
+  </div>
+
+  <div class="cards-grid" id="cardsGrid"></div>
+  <p class="progress-text" id="progressText"></p>
+  <button type="button" class="reset-btn" id="resetScratchBtn">🔄 Reset All Cards</button>
+</div>
+
+<script type="module">
+import { supabase, showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+import { createRealtimeGame, safeQuery, escapeHtml } from '../../js/realtime-games.js';
+
+const BASE_CARDS = [
+  { id: 'kisses', label: '💋 Kisses', emoji: '💋', text: '1000 Kisses\njust for you!', bg: '#fce7f3', color: '#be185d' },
+  { id: 'hug', label: '🧸 Hug', emoji: '🤗', text: 'A virtual hug\nfrom Harsh!', bg: '#f3e8ff', color: '#7c3aed' },
+  { id: 'compliment', label: '✨ Compliment', emoji: '🌟', text: 'You are the\nmost beautiful\nperson I know!', bg: '#fef9c3', color: '#a16207' },
+  { id: 'date', label: '📅 Date Coupon', emoji: '💑', text: 'One special\ndate night\ncoupon!', bg: '#dcfce7', color: '#16a34a' },
+  { id: 'secret', label: '🔮 Secret Message', emoji: '💌', text: 'You are my\ngreatest\nadventure!', bg: '#fff0f5', color: '#be185d' }
+];
+
+let currentUser = null;
+let rt = null;
+let customCards = [];
+let scratchedCards = {};
+
+function getAllCards() {
+  return [...customCards, ...BASE_CARDS];
+}
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  if (!currentUser) return;
+
+  scratchedCards = JSON.parse(localStorage.getItem('scratch_progress_v2') || '{}');
+
+  rt = await createRealtimeGame({
+    gameId: 'scratch',
+    gameTitle: 'Scratch & Reveal 🎁',
+    pagePath: 'pages/games/scratch.html',
+    user: currentUser,
+    onEvent: (eventName, data, sender) => {
+      if (eventName === 'scratch_revealed') {
+        scratchedCards[data.cardId] = true;
+        localStorage.setItem('scratch_progress_v2', JSON.stringify(scratchedCards));
+        buildCards();
+        updateProgress();
+        rt.showLiveBanner(`${sender.senderName} scratched & revealed "${data.label}"! 🎉`);
+      } else if (eventName === 'scratch_custom') {
+        if (!customCards.find(c => c.id === data.card.id)) {
+          customCards.unshift(data.card);
+        }
+        buildCards();
+        updateProgress();
+        showToast(`🎁 ${sender.senderName} sent you a new scratch card!`);
+      } else if (eventName === 'scratch_reset') {
+        scratchedCards = {};
+        localStorage.removeItem('scratch_progress_v2');
+        buildCards();
+        updateProgress();
+      }
+    },
+    onStateSync: (snap) => {
+      if (Array.isArray(snap?.customCards)) customCards = snap.customCards;
+      if (snap?.scratchedCards) scratchedCards = { ...scratchedCards, ...snap.scratchedCards };
+      buildCards();
+      updateProgress();
+    },
+  });
+
+  const [{ data }, latest] = await Promise.all([
+    safeQuery(supabase.from('scratch_progress').select('card_id').eq('user_id', currentUser.id)),
+    rt.loadLatestSnapshot(),
+  ]);
+  if (data) data.forEach(r => { scratchedCards[r.card_id] = true; });
+  if (latest) {
+    if (Array.isArray(latest.customCards)) customCards = latest.customCards;
+    if (latest.scratchedCards) scratchedCards = { ...scratchedCards, ...latest.scratchedCards };
+  }
+
+  buildCards();
+  updateProgress();
+}
+
+async function saveProgress(card) {
+  scratchedCards[card.id] = true;
+  localStorage.setItem('scratch_progress_v2', JSON.stringify(scratchedCards));
+  await safeQuery(supabase.from('scratch_progress').upsert({ user_id: currentUser.id, card_id: card.id }));
+  if (rt) {
+    rt.broadcast('scratch_revealed', { cardId: card.id, label: card.label });
+    await rt.saveSnapshot({ customCards, scratchedCards });
+  }
+}
+
+function buildCards() {
+  const all = getAllCards();
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = all.map(card => `
+    <div class="scratch-card-wrap">
+      <div class="scratch-card">
+        <div class="scratch-card-label">${escapeHtml(card.label)}</div>
+        <div class="canvas-container">
+          <div class="reveal-content" style="background:${card.bg}">
+            <div class="reveal-emoji">${escapeHtml(card.emoji)}</div>
+            <div class="reveal-text" style="color:${card.color}">${escapeHtml(card.text).replace(/\n/g, '<br>')}</div>
+          </div>
+          <canvas class="scratch-canvas" id="canvas_${card.id}" width="180" height="140"></canvas>
+        </div>
+        ${scratchedCards[card.id] ? '<div class="scratched-badge">✓ Revealed</div>' : ''}
+      </div>
+    </div>
+  `).join('');
+
+  all.forEach(card => initScratch(card));
+}
+
+function initScratch(card) {
+  const canvas = document.getElementById('canvas_' + card.id);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  if (scratchedCards[card.id]) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.pointerEvents = 'none';
+    return;
+  }
+
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0, '#c084fc');
+  grad.addColorStop(1, '#f472b6');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.font = 'bold 14px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✦ SCRATCH ME ✦', canvas.width / 2, canvas.height / 2 - 8);
+  ctx.font = '24px serif';
+  ctx.fillText('🎁', canvas.width / 2, canvas.height / 2 + 22);
+
+  ctx.globalCompositeOperation = 'destination-out';
+  let scratching = false;
+  let strokeCount = 0;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const pt = e.touches ? e.touches[0] : e;
+    return { x: (pt.clientX - rect.left) * scaleX, y: (pt.clientY - rect.top) * scaleY };
+  }
+
+  function scratch(pos) {
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
+    ctx.fill();
+    strokeCount++;
+    if (strokeCount % 5 === 0) checkRevealed(canvas, card);
+  }
+
+  canvas.addEventListener('mousedown', (e) => { scratching = true; scratch(getPos(e)); });
+  canvas.addEventListener('mousemove', (e) => { if (scratching) scratch(getPos(e)); });
+  window.addEventListener('mouseup', () => { if (scratching) { scratching = false; checkRevealed(canvas, card); } });
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); scratching = true; scratch(getPos(e)); }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (scratching) scratch(getPos(e)); }, { passive: false });
+  canvas.addEventListener('touchend', () => { if (scratching) { scratching = false; checkRevealed(canvas, card); } });
+}
+
+function checkRevealed(canvas, card) {
+  if (scratchedCards[card.id]) return;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let transparent = 0;
+  let sampled = 0;
+  for (let i = 3; i < data.length; i += 16) {
+    sampled++;
+    if (data[i] < 128) transparent++;
+  }
+  if (sampled > 0 && transparent / sampled > 0.48) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.pointerEvents = 'none';
+    saveProgress(card);
+    updateProgress();
+    showToast(`🎉 Revealed: ${card.label}!`);
+    const wrap = canvas.closest('.scratch-card-wrap');
+    if (wrap && !wrap.querySelector('.scratched-badge')) {
+      const badge = document.createElement('div');
+      badge.className = 'scratched-badge';
+      badge.textContent = '✓ Revealed';
+      wrap.querySelector('.scratch-card').appendChild(badge);
+    }
+  }
+}
+
+function updateProgress() {
+  const all = getAllCards();
+  const count = all.filter(c => scratchedCards[c.id]).length;
+  document.getElementById('progressText').textContent = `${count} of ${all.length} cards revealed 🎁`;
+}
+
+document.getElementById('sendScratchBtn').addEventListener('click', async () => {
+  const msgEl = document.getElementById('customMsgInput');
+  const emoji = document.getElementById('customEmoji').value;
+  const text = msgEl.value.trim();
+  if (!text) { showToast('Write a surprise message first! 💌', 'info'); return; }
+
+  const newCard = {
+    id: 'custom_' + Date.now(),
+    label: `${emoji} From ${rt?.myName || 'Love'}`,
+    emoji,
+    text,
+    bg: '#fff0f5',
+    color: '#be185d',
+  };
+  customCards.unshift(newCard);
+  msgEl.value = '';
+  buildCards();
+  updateProgress();
+  showToast('Live scratch card sent! 🎁');
+
+  if (rt) {
+    rt.broadcast('scratch_custom', { card: newCard });
+    await rt.saveSnapshot({ customCards, scratchedCards });
+  }
+});
+
+document.getElementById('resetScratchBtn').addEventListener('click', async () => {
+  if (!confirm('Reset all scratch cards? They will be hidden again 🎁')) return;
+  scratchedCards = {};
+  localStorage.removeItem('scratch_progress_v2');
+  await safeQuery(supabase.from('scratch_progress').delete().eq('user_id', currentUser.id));
+  buildCards();
+  updateProgress();
+  showToast('Cards reset! Scratch away! 🎉');
+  if (rt) {
+    rt.broadcast('scratch_reset', {});
+    await rt.saveSnapshot({ customCards, scratchedCards: {} });
+  }
+});
+
+init();
+</script>
+</body>
+</html>
