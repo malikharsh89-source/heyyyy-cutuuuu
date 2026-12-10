@@ -609,6 +609,12 @@ async function init() {
     gameTitle: 'Love Battle 🎮',
     pagePath: 'pages/games/battle.html',
     user,
+    getStateSnapshot: getFullSnapshot,
+    onRoleChange: (newRole) => {
+      mySymbol = newRole === 'owner' ? 'H' : 'C';
+      renderTTT();
+      renderMatch();
+    },
     onEvent: (eventName, data, sender) => {
       if (eventName === 'ttt_move' || eventName === 'ttt_reset') {
         tttBoard = data.board;

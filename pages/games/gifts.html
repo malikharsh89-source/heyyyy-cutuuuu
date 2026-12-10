@@ -122,6 +122,7 @@ async function init() {
     gameTitle: 'Mystery Gift Boxes 🎁',
     pagePath: 'pages/games/gifts.html',
     user: currentUser,
+    getStateSnapshot: () => ({ customGifts, opened }),
     onEvent: (eventName, data, sender) => {
       if (eventName === 'gift_opened') {
         opened[data.giftId] = true;

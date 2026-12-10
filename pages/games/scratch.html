@@ -94,6 +94,7 @@ async function init() {
     gameTitle: 'Scratch & Reveal 🎁',
     pagePath: 'pages/games/scratch.html',
     user: currentUser,
+    getStateSnapshot: () => ({ customCards, scratchedCards }),
     onEvent: (eventName, data, sender) => {
       if (eventName === 'scratch_revealed') {
         scratchedCards[data.cardId] = true;

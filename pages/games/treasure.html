@@ -139,6 +139,7 @@ async function init() {
     gameTitle: 'Treasure Hunt 🗺️',
     pagePath: 'pages/games/treasure.html',
     user: currentUser,
+    getStateSnapshot: () => ({ currentClue }),
     onEvent: (eventName, data, sender) => {
       if (eventName === 'clue_solved') {
         currentClue = Math.max(currentClue, data.nextClue);

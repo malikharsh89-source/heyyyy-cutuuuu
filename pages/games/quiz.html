@@ -417,6 +417,21 @@ async function init() {
     gameTitle: 'Love Quiz 💗',
     pagePath: 'pages/games/quiz.html',
     user,
+    getStateSnapshot: getDuelSnapshot,
+    onRoleChange: () => renderDuel(),
+    onStateSync: (snap) => {
+      if (!snap || !Array.isArray(snap.queue)) return;
+      duelQueue = snap.queue;
+      duelIdx = snap.idx ?? 0;
+      duelMatches = snap.matches ?? 0;
+      const myKey = rt.myRole === 'owner' ? 'H' : 'C';
+      const partnerKey = myKey === 'H' ? 'C' : 'H';
+      if (snap.picks) {
+        duelMyPick = snap.picks[myKey] ?? null;
+        duelPartnerPick = snap.picks[partnerKey] ?? null;
+      }
+      renderDuel();
+    },
     onEvent: (eventName, data, sender) => {
       if (eventName === 'duel_pick') {
         if (data.idx === duelIdx) {

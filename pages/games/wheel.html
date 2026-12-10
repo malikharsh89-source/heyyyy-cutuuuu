@@ -481,6 +481,7 @@ async function init() {
     gameTitle: 'Love Wheel 🎡',
     pagePath: 'pages/games/wheel.html',
     user: currentUser,
+    getStateSnapshot: () => ({ mode, customOptions, history: sharedHistory }),
     onEvent: (eventName, data, sender) => {
       if (eventName === 'spin') {
         if (data.mode === 'custom' && Array.isArray(data.customOptions)) {
