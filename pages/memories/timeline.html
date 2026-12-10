@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Memory Timeline 📸 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .timeline-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 50%, #fff8f0 100%); padding: 1.5rem; }
+  .page-header { text-align: center; margin-bottom: 2rem; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); }
+  .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
+  .add-memory-btn { background: var(--gradient-love); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 50px; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; margin: 0 auto 2rem; box-shadow: var(--shadow-md); transition: all 0.3s; }
+  .add-memory-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .timeline { position: relative; max-width: 600px; margin: 0 auto; padding-left: 2rem; }
+  .timeline::before { content: ''; position: absolute; left: 0.9rem; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, #f9a8d4, #c084fc, #f9a8d4); }
+  .timeline-item { position: relative; margin-bottom: 2rem; }
+  .timeline-dot { position: absolute; left: -1.9rem; top: 1.2rem; width: 16px; height: 16px; background: linear-gradient(135deg, #f472b6, #c084fc); border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 3px rgba(244,114,182,0.3); }
+  .memory-card { background: white; border-radius: 20px; padding: 1.3rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid rgba(244,114,182,0.15); transition: all 0.3s; }
+  .memory-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+  .memory-date { font-size: 0.75rem; color: var(--rose); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .memory-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--text-dark); margin-bottom: 0.5rem; }
+  .memory-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 0.8rem; }
+  .memory-photo { width: 100%; border-radius: 12px; max-height: 200px; object-fit: cover; margin-bottom: 0.8rem; }
+  .memory-location { display: flex; align-items: center; gap: 0.3rem; color: var(--rose); font-size: 0.8rem; }
+  .memory-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.8rem; }
+  .btn-sm { padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.8rem; border: none; cursor: pointer; transition: all 0.2s; }
+  .btn-edit { background: rgba(192,132,252,0.15); color: #9333ea; }
+  .btn-delete { background: rgba(244,114,182,0.15); color: #e879a0; }
+  .btn-sm:hover { transform: translateY(-1px); }
+  .empty-timeline { text-align: center; padding: 3rem; color: var(--text-muted); }
+  .empty-timeline .empty-emoji { font-size: 3rem; margin-bottom: 1rem; }
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-overlay.active { display: flex; }
+  .modal-box { background: white; border-radius: 24px; padding: 1.8rem; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--rose-dark); margin-bottom: 1.5rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500; }
+  .form-input, .form-textarea { width: 100%; padding: 0.8rem 1rem; border: 2px solid #fce7f3; border-radius: 12px; font-size: 0.95rem; font-family: inherit; color: var(--text-dark); outline: none; transition: border-color 0.3s; box-sizing: border-box; }
+  .form-input:focus, .form-textarea:focus { border-color: #f472b6; }
+  .form-textarea { min-height: 80px; resize: vertical; }
+  .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem; }
+  .btn-cancel { background: #f3f4f6; color: #6b7280; border: none; padding: 0.7rem 1.3rem; border-radius: 50px; cursor: pointer; font-size: 0.9rem; }
+  .btn-save { background: var(--gradient-love); color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 50px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .milestone-badge { display: inline-block; background: linear-gradient(135deg, #fce7f3, #f3e8ff); color: var(--rose-dark); font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 20px; font-weight: 600; margin-left: 0.5rem; border: 1px solid rgba(244,114,182,0.3); }
+</style>
+</head>
+<body>
+<div class="timeline-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <div class="page-header">
+    <h1 class="page-title">📸 Memory Timeline</h1>
+    <p class="page-subtitle">Our story, written in moments ❤️</p>
+  </div>
+
+  <button class="add-memory-btn" onclick="openModal()">+ Add a Memory 💫</button>
+
+  <div class="timeline" id="timelineContainer">
+    <div class="empty-timeline" id="emptyState">
+      <div class="empty-emoji">📸</div>
+      <p>No memories yet — add your first one!</p>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="memoryModal">
+  <div class="modal-box">
+    <h2 class="modal-title" id="modalTitle">✨ Add a Memory</h2>
+    <div class="form-group">
+      <label class="form-label">Memory Title *</label>
+      <input type="text" class="form-input" id="mTitle" placeholder="e.g. Our first day together...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date *</label>
+      <input type="date" class="form-input" id="mDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="mDesc" placeholder="What made this moment special..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Location (optional)</label>
+      <input type="text" class="form-input" id="mLocation" placeholder="e.g. Our favourite café...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Photo URL (optional)</label>
+      <input type="text" class="form-input" id="mPhoto" placeholder="Paste an image URL...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Is Milestone? <span style="color:var(--rose);font-size:0.8rem">(marks it as a special milestone)</span></label>
+      <select class="form-input" id="mMilestone">
+        <option value="false">Regular memory</option>
+        <option value="true">🌟 Milestone!</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveMemory()">Save Memory 💾</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, getCurrentUser, showToast, logActivity } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+let currentUser = null;
+let editingId = null;
+const DEFAULT_MEMORIES = [
+  { title: '💫 The Day We First Met', memory_date: '2024-03-30', description: 'The day that changed everything. The moment I first saw you, I knew there was something very special about you.', location: '', photo_url: '', is_featured: true },
+  { title: '❤️ When We Became Official', memory_date: '2024-11-05', description: 'The beautiful day when you became mine and I became yours. 05 November 2024 — a date I will never forget.', location: '', photo_url: '', is_featured: true }
+];
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  await loadMemories();
+}
+
+async function loadMemories() {
+  let memories;
+  try {
+    const { data, error } = await supabase.from('memories').select('*').order('memory_date', { ascending: true });
+    if (error) throw error;
+    memories = data;
+    // Seed defaults if empty
+    if (!memories || memories.length === 0) {
+      for (const m of DEFAULT_MEMORIES) {
+        await supabase.from('memories').insert({ ...m, created_by: currentUser.id });
+      }
+      const { data: d2 } = await supabase.from('memories').select('*').order('memory_date', { ascending: true });
+      memories = d2 || [];
+    }
+  } catch {
+    memories = JSON.parse(localStorage.getItem('memories') || '[]');
+    if (!memories.length) {
+      memories = DEFAULT_MEMORIES.map((m, i) => ({ ...m, id: 'local_' + i }));
+      localStorage.setItem('memories', JSON.stringify(memories));
+    }
+  }
+  renderTimeline(memories);
+}
+
+function renderTimeline(memories) {
+  const container = document.getElementById('timelineContainer');
+  const empty = document.getElementById('emptyState');
+  if (!memories || !memories.length) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  container.innerHTML = memories.map(m => {
+    const dStr = m.memory_date || m.date || '';
+    const pUrl = m.photo_url || m.photo || '';
+    const feat = m.is_featured ?? m.is_milestone;
+    return `
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="memory-card">
+        <div class="memory-date">${formatDate(dStr)}${feat ? '<span class="milestone-badge">⭐ Milestone</span>' : ''}</div>
+        <h3 class="memory-title">${escHtml(m.title)}</h3>
+        ${pUrl ? `<img src="${escHtml(pUrl)}" class="memory-photo" alt="${escHtml(m.title)}" onerror="this.style.display='none'">` : ''}
+        ${m.description ? `<p class="memory-desc">${escHtml(m.description)}</p>` : ''}
+        ${m.location ? `<div class="memory-location">📍 ${escHtml(m.location)}</div>` : ''}
+        <div class="memory-actions">
+          <button class="btn-sm btn-edit" onclick="editMemory('${m.id}')">✏️ Edit</button>
+          <button class="btn-sm btn-delete" onclick="deleteMemory('${m.id}')">🗑️ Delete</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T12:00:00');
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function escHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+window.openModal = function(memory = null) {
+  editingId = memory ? memory.id : null;
+  document.getElementById('modalTitle').textContent = memory ? '✏️ Edit Memory' : '✨ Add a Memory';
+  document.getElementById('mTitle').value = memory ? memory.title : '';
+  document.getElementById('mDate').value = memory ? (memory.memory_date || memory.date || '') : '';
+  document.getElementById('mDesc').value = memory ? memory.description || '' : '';
+  document.getElementById('mLocation').value = memory ? memory.location || '' : '';
+  document.getElementById('mPhoto').value = memory ? (memory.photo_url || memory.photo || '') : '';
+  document.getElementById('mMilestone').value = memory ? String(!!(memory.is_featured ?? memory.is_milestone)) : 'false';
+  document.getElementById('memoryModal').classList.add('active');
+};
+
+window.closeModal = function() {
+  document.getElementById('memoryModal').classList.remove('active');
+  editingId = null;
+};
+
+window.saveMemory = async function() {
+  const title = document.getElementById('mTitle').value.trim();
+  const memory_date = document.getElementById('mDate').value;
+  if (!title || !memory_date) { showToast('Please fill title and date 📅'); return; }
+  const data = {
+    title,
+    memory_date,
+    description: document.getElementById('mDesc').value.trim(),
+    location: document.getElementById('mLocation').value.trim(),
+    photo_url: document.getElementById('mPhoto').value.trim(),
+    is_featured: document.getElementById('mMilestone').value === 'true',
+    created_by: currentUser.id
+  };
+  try {
+    if (editingId && !editingId.startsWith('local_')) {
+      const { error } = await supabase.from('memories').update(data).eq('id', editingId);
+      if (error) throw error;
+    } else {
+      const { error } = await supabase.from('memories').insert(data);
+      if (error) throw error;
+      await logActivity(currentUser.id, 'memory_added', `Added memory: ${title}`);
+    }
+    showToast(editingId ? 'Memory updated! 💫' : 'Memory saved! 📸');
+  } catch {
+    // localStorage fallback
+    const local = JSON.parse(localStorage.getItem('memories') || '[]');
+    if (editingId) {
+      const idx = local.findIndex(m => m.id === editingId);
+      if (idx !== -1) local[idx] = { ...local[idx], ...data };
+    } else {
+      local.push({ ...data, id: 'local_' + Date.now() });
+    }
+    localStorage.setItem('memories', JSON.stringify(local));
+    showToast('Saved locally! 💫');
+  }
+  closeModal();
+  await loadMemories();
+};
+
+window.editMemory = async function(id) {
+  let memory;
+  try {
+    const { data } = await supabase.from('memories').select('*').eq('id', id).single();
+    memory = data;
+  } catch {
+    const local = JSON.parse(localStorage.getItem('memories') || '[]');
+    memory = local.find(m => m.id === id);
+  }
+  if (memory) openModal(memory);
+};
+
+window.deleteMemory = async function(id) {
+  if (!confirm('Delete this memory? 💔')) return;
+  try {
+    if (!id.startsWith('local_')) await supabase.from('memories').delete().eq('id', id);
+    else {
+      const local = JSON.parse(localStorage.getItem('memories') || '[]').filter(m => m.id !== id);
+      localStorage.setItem('memories', JSON.stringify(local));
+    }
+    showToast('Memory removed 🌸');
+  } catch { showToast('Could not delete 😔'); }
+  await loadMemories();
+};
+
+document.getElementById('memoryModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+init();
+</script>
+</body>
+</html>

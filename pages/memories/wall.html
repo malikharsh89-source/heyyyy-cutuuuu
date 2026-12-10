@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Wall of Memories 🖼️ — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  body { background: #2d1b0e; min-height: 100vh; }
+  .wall-page { min-height: 100vh; padding: 1.5rem; position: relative; overflow-x: hidden; }
+  /* Wood wall texture */
+  .wall-bg { position: fixed; inset: 0; background: repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(0,0,0,0.03) 60px, rgba(0,0,0,0.03) 61px), repeating-linear-gradient(180deg, transparent, transparent 20px, rgba(255,255,255,0.02) 20px, rgba(255,255,255,0.02) 21px), linear-gradient(135deg, #2d1b0e 0%, #3d2614 30%, #2a1810 60%, #3d2614 100%); z-index: 0; }
+  /* Fairy lights */
+  .fairy-lights { position: fixed; top: 0; left: 0; right: 0; height: 60px; display: flex; align-items: flex-end; padding: 0 1rem; gap: 0; z-index: 2; overflow: hidden; }
+  .light-wire { position: absolute; top: 20px; left: 0; right: 0; height: 2px; background: #4a3728; }
+  .light-bulb { width: 10px; height: 14px; border-radius: 50% 50% 40% 40%; background: radial-gradient(circle, #fff9c4, #ffd700); box-shadow: 0 0 8px #ffd700, 0 0 15px rgba(255,215,0,0.5); animation: glow-bulb var(--d, 2s) ease-in-out infinite; flex-shrink: 0; margin: 0 1.5rem; position: relative; top: 10px; }
+  .light-bulb::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 4px; height: 6px; background: #4a3728; border-radius: 2px; }
+  @keyframes glow-bulb { 0%,100%{opacity:0.8;box-shadow:0 0 6px #ffd700,0 0 12px rgba(255,215,0,0.4)} 50%{opacity:1;box-shadow:0 0 12px #ffd700,0 0 25px rgba(255,215,0,0.7)} }
+  /* Content */
+  .wall-content { position: relative; z-index: 1; padding-top: 70px; }
+  .wall-title { text-align: center; font-family: 'Playfair Display', serif; font-size: 1.8rem; color: #fce7f3; text-shadow: 0 0 20px rgba(252,231,243,0.4); margin-bottom: 2rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: rgba(252,231,243,0.7); text-decoration: none; font-size: 0.9rem; margin-bottom: 1rem; }
+  /* Photo frames grid */
+  .frames-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; max-width: 600px; margin: 0 auto; padding: 0 0.5rem; }
+  .frame-wrapper { position: relative; }
+  .frame-string { width: 2px; height: 30px; background: #8b6914; margin: 0 auto; }
+  .photo-frame { background: #f5f0e8; border: 8px solid #c8a97d; border-radius: 4px; padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.3s; transform: rotate(var(--rot, 0deg)); position: relative; }
+  .photo-frame:hover { transform: rotate(var(--rot, 0deg)) scale(1.05); }
+  .frame-nail { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 8px; height: 8px; background: #c0c0c0; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.5); z-index: 2; }
+  .frame-photo { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
+  .frame-photo-placeholder { width: 100%; aspect-ratio: 3/4; background: linear-gradient(135deg, #fce7f3, #f3e8ff); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+  .frame-caption { text-align: center; font-family: 'Dancing Script', cursive; font-size: 0.9rem; color: #5c3317; margin-top: 6px; padding: 0 2px; line-height: 1.3; }
+  /* Lightbox */
+  .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+  .lightbox.active { display: flex; }
+  .lightbox-inner { max-width: 420px; width: 100%; text-align: center; }
+  .lightbox img { width: 100%; border-radius: 12px; max-height: 70vh; object-fit: contain; border: 4px solid #c8a97d; }
+  .lightbox-caption { color: white; font-family: 'Dancing Script', cursive; font-size: 1.3rem; margin-top: 1rem; }
+  .lightbox-close { position: absolute; top: 1rem; right: 1rem; width: 40px; height: 40px; background: rgba(255,255,255,0.1); border: none; border-radius: 50%; color: white; font-size: 1.3rem; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wall-bg"></div>
+<div class="fairy-lights" id="fairyLights">
+  <div class="light-wire"></div>
+</div>
+<div class="wall-page">
+  <div class="wall-content">
+    <a href="../../hub.html" class="back-link">← Back to Universe</a>
+    <h1 class="wall-title">🖼️ Wall of Memories</h1>
+    <div class="frames-grid" id="framesGrid"></div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <div class="lightbox-inner">
+    <img id="lbImg" src="" alt="">
+    <p class="lightbox-caption" id="lbCaption"></p>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, getCurrentUser, showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+const PHOTOS = [
+  { src: '../../assets/images/photo1.jpg', caption: 'Us ❤️' },
+  { src: '../../assets/images/photo2.jpg', caption: 'My favourite smile 🌸' },
+  { src: '../../assets/images/photo3.jpg', caption: 'Forever 💫' },
+  { src: '../../assets/images/photo4.jpg', caption: 'My whole world 🌍' },
+  { src: '../../assets/images/photo5.jpg', caption: 'You & me 🥺' },
+  { src: '../../assets/images/photo6.jpg', caption: 'Always & forever 💝' }
+];
+
+const ROTATIONS = [-3, 2, -1, 3, -2, 1, 2, -3];
+
+async function init() {
+  await requireAuth('../../login.html');
+  generateLights();
+  renderFrames();
+}
+
+function generateLights() {
+  const container = document.getElementById('fairyLights');
+  for (let i = 0; i < 20; i++) {
+    const bulb = document.createElement('div');
+    bulb.className = 'light-bulb';
+    bulb.style.setProperty('--d', (1.5 + Math.random() * 2) + 's');
+    bulb.style.animationDelay = (Math.random() * 2) + 's';
+    container.appendChild(bulb);
+  }
+}
+
+function renderFrames() {
+  const grid = document.getElementById('framesGrid');
+  grid.innerHTML = PHOTOS.map((p, i) => `
+    <div class="frame-wrapper" onclick="openLightbox('${p.src}', '${p.caption.replace(/'/g,"\\'")}')">
+      <div class="frame-nail"></div>
+      <div class="frame-string"></div>
+      <div class="photo-frame" style="--rot:${ROTATIONS[i] || 0}deg">
+        <img class="frame-photo" src="${p.src}" alt="${p.caption}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="frame-photo-placeholder" style="display:none">📸</div>
+        <div class="frame-caption">${p.caption}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.openLightbox = function(src, caption) {
+  document.getElementById('lbImg').src = src;
+  document.getElementById('lbCaption').textContent = caption;
+  document.getElementById('lightbox').classList.add('active');
+};
+
+window.closeLightbox = function() {
+  document.getElementById('lightbox').classList.remove('active');
+};
+
+document.getElementById('lightbox').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeLightbox();
+});
+
+init();
+</script>
+</body>
+</html>

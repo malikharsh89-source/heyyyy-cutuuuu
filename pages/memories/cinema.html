@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Personal Cinema 🎬 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .cinema-page { min-height: 100vh; background: #0d0d0d; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; }
+  .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .cinema-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: #fce7f3; text-align: center; margin-bottom: 0.4rem; }
+  .cinema-subtitle { color: rgba(255,255,255,0.4); text-align: center; font-size: 0.85rem; margin-bottom: 2rem; }
+  .screen-container { width: 100%; max-width: 440px; position: relative; }
+  .cinema-screen { width: 100%; aspect-ratio: 4/3; background: #111; border-radius: 16px; overflow: hidden; position: relative; border: 3px solid rgba(255,255,255,0.1); box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
+  .slide-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease; }
+  .slide-img.active { opacity: 1; }
+  .slide-caption-bar { position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem 1rem 1rem; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); }
+  .slide-caption-text { color: white; font-family: 'Dancing Script', cursive; font-size: 1.3rem; text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+  .slide-counter { position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.6); color: rgba(255,255,255,0.8); font-size: 0.75rem; padding: 0.3rem 0.7rem; border-radius: 20px; }
+  /* Controls */
+  .cinema-controls { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: 1.5rem; }
+  .ctrl-btn { width: 50px; height: 50px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: all 0.2s; }
+  .ctrl-prev, .ctrl-next { background: rgba(255,255,255,0.1); color: white; }
+  .ctrl-play { background: linear-gradient(135deg, #f472b6, #c084fc); color: white; width: 60px; height: 60px; font-size: 1.5rem; box-shadow: 0 4px 20px rgba(244,114,182,0.4); }
+  .ctrl-btn:hover { transform: scale(1.1); }
+  /* Dots */
+  .cinema-dots { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.3s; }
+  .dot.active { background: #f472b6; transform: scale(1.3); }
+  /* Filmstrip effect */
+  .filmstrip { display: flex; gap: 0.5rem; overflow-x: auto; padding: 1rem 0; scrollbar-width: none; max-width: 440px; width: 100%; margin-top: 1rem; }
+  .filmstrip::-webkit-scrollbar { display: none; }
+  .filmstrip-thumb { flex-shrink: 0; width: 60px; height: 45px; border-radius: 6px; overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; opacity: 0.6; }
+  .filmstrip-thumb.active { border-color: #f472b6; opacity: 1; }
+  .filmstrip-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .filmstrip-thumb-placeholder { width: 100%; height: 100%; background: #333; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+</style>
+</head>
+<body>
+<div class="cinema-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="cinema-title">🎬 Our Personal Cinema</h1>
+  <p class="cinema-subtitle">Our story on the silver screen ✨</p>
+
+  <div class="screen-container">
+    <div class="cinema-screen" id="cinemaScreen">
+      <div class="slide-counter" id="slideCounter">1 / 6</div>
+      <div class="slide-caption-bar">
+        <p class="slide-caption-text" id="slideCaption"></p>
+      </div>
+    </div>
+
+    <div class="cinema-controls">
+      <button class="ctrl-btn ctrl-prev" onclick="prevSlide()">◀</button>
+      <button class="ctrl-btn ctrl-play" id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="ctrl-btn ctrl-next" onclick="nextSlide()">▶▶</button>
+    </div>
+
+    <div class="cinema-dots" id="cinemaDots"></div>
+
+    <div class="filmstrip" id="filmstrip"></div>
+  </div>
+</div>
+
+<script type="module">
+import { requireAuth } from '../../js/auth.js';
+
+const SLIDES = [
+  { src: '../../assets/images/photo1.jpg', caption: 'The beginning of our beautiful story ❤️' },
+  { src: '../../assets/images/photo2.jpg', caption: 'Your smile — my favourite sight in the world 🌸' },
+  { src: '../../assets/images/photo3.jpg', caption: 'Every moment with you is a dream come true 💫' },
+  { src: '../../assets/images/photo4.jpg', caption: 'My whole world, in one frame 🌍' },
+  { src: '../../assets/images/photo5.jpg', caption: 'You and me — us 🥺💕' },
+  { src: '../../assets/images/photo6.jpg', caption: 'Forever and always, Cutuuu ❤️' }
+];
+
+let current = 0;
+let playing = false;
+let timer = null;
+
+async function init() {
+  await requireAuth('../../login.html');
+  buildScreen();
+  buildDots();
+  buildFilmstrip();
+  showSlide(0);
+}
+
+function buildScreen() {
+  const screen = document.getElementById('cinemaScreen');
+  SLIDES.forEach((s, i) => {
+    const img = document.createElement('img');
+    img.src = s.src;
+    img.className = 'slide-img' + (i === 0 ? ' active' : '');
+    img.alt = s.caption;
+    img.style.zIndex = i;
+    screen.insertBefore(img, screen.firstChild);
+  });
+}
+
+function buildDots() {
+  const dotsEl = document.getElementById('cinemaDots');
+  dotsEl.innerHTML = SLIDES.map((_, i) => `<div class="dot${i===0?' active':''}" onclick="showSlide(${i})"></div>`).join('');
+}
+
+function buildFilmstrip() {
+  const strip = document.getElementById('filmstrip');
+  strip.innerHTML = SLIDES.map((s, i) => `
+    <div class="filmstrip-thumb${i===0?' active':''}" onclick="showSlide(${i})">
+      <img src="${s.src}" alt="" onerror="this.style.display='none'">
+    </div>
+  `).join('');
+}
+
+function showSlide(idx) {
+  const imgs = document.querySelectorAll('.slide-img');
+  const dots = document.querySelectorAll('.dot');
+  const thumbs = document.querySelectorAll('.filmstrip-thumb');
+  imgs.forEach((img, i) => img.classList.toggle('active', i === idx));
+  dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  thumbs.forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.getElementById('slideCaption').textContent = SLIDES[idx].caption;
+  document.getElementById('slideCounter').textContent = `${idx + 1} / ${SLIDES.length}`;
+  current = idx;
+}
+
+window.showSlide = showSlide;
+window.prevSlide = () => showSlide((current - 1 + SLIDES.length) % SLIDES.length);
+window.nextSlide = () => showSlide((current + 1) % SLIDES.length);
+
+window.togglePlay = function() {
+  playing = !playing;
+  document.getElementById('playBtn').textContent = playing ? '⏸' : '▶';
+  if (playing) {
+    timer = setInterval(() => showSlide((current + 1) % SLIDES.length), 3000);
+  } else {
+    clearInterval(timer);
+  }
+};
+
+// Swipe support
+let touchStartX = 0;
+document.getElementById('cinemaScreen').addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+document.getElementById('cinemaScreen').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) dx < 0 ? window.nextSlide() : window.prevSlide();
+});
+
+init();
+</script>
+</body>
+</html>
