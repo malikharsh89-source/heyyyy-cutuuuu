@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f9c6d4" />
+  <title>Our Universe ❤️ — Cutuuu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/hub.css" />
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="bg-hearts" id="bgHearts"></div>
+
+<!-- ── NAVIGATION ── -->
+<nav class="nav hub-nav" id="mainNav">
+  <div class="nav-logo">❤️ Our Universe</div>
+  <div class="nav-right">
+    <div class="nav-user" id="navUser">
+      <span class="nav-user-avatar" id="navAvatar">💗</span>
+      <span class="nav-user-name" id="navName">Loading...</span>
+    </div>
+    <!-- Notification bell rendered by notifications.js -->
+    <button class="nav-logout" id="logoutBtn" title="Logout">🚪</button>
+  </div>
+</nav>
+
+<!-- ── HUB HEADER ── -->
+<header class="hub-header">
+  <div class="hub-header-bg"></div>
+  <div class="container">
+    <div class="hub-welcome">
+      <div class="hub-heart-wrap">
+        <div class="hub-heart">❤️</div>
+        <div class="hub-rings"></div>
+      </div>
+      <h1 class="hub-title" id="hubTitle">Heyyy Cutuuu! 🥺</h1>
+      <p class="hub-subtitle" id="hubSubtitle">What do you want to explore today?</p>
+      <div class="hub-fortune" id="hubFortune">
+        <span class="fortune-icon">🔮</span>
+        <span class="fortune-text" id="fortuneText">Loading today's fortune...</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── MAIN FEATURE HUB ── -->
+<main class="hub-main">
+  <div class="container">
+
+    <!-- ══ CATEGORY: OUR LOVE ══ -->
+    <section class="hub-category">
+      <div class="category-header">
+        <div class="category-icon">❤️</div>
+        <h2 class="category-title">Our Love</h2>
+      </div>
+      <div class="feature-grid">
+        <a href="pages/love/apology.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">🥺</div>
+          <div class="fc-name">Apology Corner</div>
+          <div class="fc-desc">Dil ki baat</div>
+        </a>
+        <a href="pages/love/letter.html" class="feature-card feature-card--rose">
+          <div class="fc-icon">💌</div>
+          <div class="fc-name">Love Letter</div>
+          <div class="fc-desc">Open your letter</div>
+        </a>
+        <a href="pages/love/reasons.html" class="feature-card feature-card--lavender">
+          <div class="fc-icon">❤️</div>
+          <div class="fc-name">50 Reasons Jar</div>
+          <div class="fc-desc">Why I love you</div>
+          <div class="fc-progress" id="progressReasons">...</div>
+        </a>
+        <a href="pages/love/open-when.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">📬</div>
+          <div class="fc-name">Open When...</div>
+          <div class="fc-desc">7 special envelopes</div>
+        </a>
+        <a href="pages/love/hug.html" class="feature-card feature-card--rose">
+          <div class="fc-icon">🧸</div>
+          <div class="fc-name">Virtual Hug</div>
+          <div class="fc-desc">Send a warm hug</div>
+        </a>
+        <a href="pages/love/heartbeat.html" class="feature-card feature-card--lavender">
+          <div class="fc-icon">💓</div>
+          <div class="fc-name">Our Heartbeat</div>
+          <div class="fc-desc">Tap to feel it</div>
+        </a>
+        <a href="pages/love/wishes.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">⭐</div>
+          <div class="fc-name">Sky of Wishes</div>
+          <div class="fc-desc">Find hidden stars</div>
+        </a>
+        <a href="pages/love/fortune.html" class="feature-card feature-card--rose">
+          <div class="fc-icon">🔮</div>
+          <div class="fc-name">Fortune of the Day</div>
+          <div class="fc-desc">Today's message</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══ CATEGORY: OUR MEMORIES ══ -->
+    <section class="hub-category">
+      <div class="category-header">
+        <div class="category-icon">📸</div>
+        <h2 class="category-title">Our Memories</h2>
+      </div>
+      <div class="feature-grid">
+        <a href="index.html#gallery" class="feature-card feature-card--rose">
+          <div class="fc-icon">📸</div>
+          <div class="fc-name">Photo Gallery</div>
+          <div class="fc-desc">Our moments</div>
+        </a>
+        <a href="pages/memories/timeline.html" class="feature-card feature-card--lavender">
+          <div class="fc-icon">📅</div>
+          <div class="fc-name">Memory Timeline</div>
+          <div class="fc-desc">Our story</div>
+        </a>
+        <a href="pages/memories/wall.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">🖼️</div>
+          <div class="fc-name">Wall of Memories</div>
+          <div class="fc-desc">Hanging frames</div>
+        </a>
+        <a href="pages/memories/flipbook.html" class="feature-card feature-card--rose">
+          <div class="fc-icon">📖</div>
+          <div class="fc-name">Our Flipbook</div>
+          <div class="fc-desc">Our love story</div>
+        </a>
+        <a href="pages/memories/cinema.html" class="feature-card feature-card--lavender">
+          <div class="fc-icon">🎬</div>
+          <div class="fc-name">Our Cinema</div>
+          <div class="fc-desc">Photo slideshow</div>
+        </a>
+        <a href="pages/memories/photobooth.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">📷</div>
+          <div class="fc-name">Photo Booth</div>
+          <div class="fc-desc">Make memories</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══ CATEGORY: OUR LITTLE WORLD ══ -->
+    <section class="hub-category">
+      <div class="category-header">
+        <div class="category-icon">🌸</div>
+        <h2 class="category-title">Our Little World</h2>
+      </div>
+      <div class="feature-grid">
+        <a href="pages/world/teddy.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">🧸</div>
+          <div class="fc-name">Our Little Teddy</div>
+          <div class="fc-desc">Feed & play!</div>
+        </a>
+        <a href="pages/world/garden.html" class="feature-card feature-card--lavender">
+          <div class="fc-icon">🌸</div>
+          <div class="fc-name">Love Garden</div>
+          <div class="fc-desc">Plant & grow</div>
+        </a>
+        <a href="pages/world/mood.html" class="feature-card feature-card--rose">
+          <div class="fc-icon">🌈</div>
+          <div class="fc-name">Daily Mood</div>
+          <div class="fc-desc">How are you today?</div>
+        </a>
+        <a href="index.html#hospital" class="feature-card feature-card--pink">
+          <div class="fc-icon">😭</div>
+          <div class="fc-name">Smile Recovery</div>
+          <div class="fc-desc">Get better fast</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══ CATEGORY: GAMES & SURPRISES ══ -->
+    <section class="hub-category">
+      <div class="category-header">
+        <div class="category-icon">🎮</div>
+        <h2 class="category-title">Games & Surprises</h2>
+      </div>
+      <div class="feature-grid">
+        <a href="pages/games/quiz.html" class="feature-card feature-card--rose">
+          <div class="fc-icon">💝</div>
+          <div class="fc-name">Love Quiz</div>
+          <div class="fc-desc">Test your love</div>
+        </a>
+        <a href="pages/games/scratch.html" class="feature-card feature-card--lavender">
+          <div class="fc-icon">🎁</div>
+          <div class="fc-name">Scratch & Reveal</div>
+          <div class="fc-desc">5 scratch cards</div>
+        </a>
+        <a href="pages/games/wheel.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">🎡</div>
+          <div class="fc-name">Love Wheel</div>
+          <div class="fc-desc">Spin for a surprise</div>
+        </a>
+        <a href="pages/games/battle.html" class="feature-card feature-card--rose">
+          <div class="fc-icon">🎮</div>
+          <div class="fc-name">Love Battle</div>
+          <div class="fc-desc">Play together</div>
+        </a>
+        <a href="pages/games/gifts.html" class="feature-card feature-card--lavender">
+          <div class="fc-icon">🎁</div>
+          <div class="fc-name">Mystery Gifts</div>
+          <div class="fc-desc">Open & discover</div>
+        </a>
+        <a href="pages/games/treasure.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">🗺️</div>
+          <div class="fc-name">Treasure Hunt</div>
+          <div class="fc-desc">Follow the clues</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══ CATEGORY: OUR FUTURE ══ -->
+    <section class="hub-category">
+      <div class="category-header">
+        <div class="category-icon">🌍</div>
+        <h2 class="category-title">Our Future</h2>
+      </div>
+      <div class="feature-grid">
+        <a href="pages/future/capsule.html" class="feature-card feature-card--rose">
+          <div class="fc-icon">⏳</div>
+          <div class="fc-name">Time Capsule</div>
+          <div class="fc-desc">Letters to future us</div>
+        </a>
+        <a href="pages/future/travel.html" class="feature-card feature-card--lavender">
+          <div class="fc-icon">🌍</div>
+          <div class="fc-name">Dream Travel</div>
+          <div class="fc-desc">Places to visit</div>
+        </a>
+        <a href="pages/future/countdown.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">🎂</div>
+          <div class="fc-name">Countdown</div>
+          <div class="fc-desc">Special days</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══ CATEGORY: SPECIAL EXPERIENCES ══ -->
+    <section class="hub-category">
+      <div class="category-header">
+        <div class="category-icon">✨</div>
+        <h2 class="category-title">Special Experiences</h2>
+      </div>
+      <div class="feature-grid">
+        <a href="pages/special/coupons.html" class="feature-card feature-card--rose">
+          <div class="fc-icon">🎟️</div>
+          <div class="fc-name">Love Coupons</div>
+          <div class="fc-desc">Redeem with love</div>
+        </a>
+        <a href="pages/special/diary.html" class="feature-card feature-card--lavender">
+          <div class="fc-icon">📔</div>
+          <div class="fc-name">My Diary</div>
+          <div class="fc-desc">Private thoughts</div>
+        </a>
+        <a href="pages/special/secret.html" class="feature-card feature-card--pink">
+          <div class="fc-icon">🔐</div>
+          <div class="fc-name">Secret Room</div>
+          <div class="fc-desc">Can you find it?</div>
+        </a>
+        <a href="pages/special/ultimate.html" class="feature-card feature-card--rose ultimate-card" id="ultimateCard">
+          <div class="fc-icon">✨</div>
+          <div class="fc-name">Ultimate Surprise</div>
+          <div class="fc-desc">Open your finale</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══ SHARED DASHBOARD QUICK ACCESS ══ -->
+    <section class="hub-category">
+      <div class="category-header">
+        <div class="category-icon">👑</div>
+        <h2 class="category-title">Our Dashboard</h2>
+      </div>
+      <div class="feature-grid feature-grid--wide">
+        <a href="pages/dashboard/index.html" class="feature-card feature-card--dashboard">
+          <div class="fc-icon">📊</div>
+          <div class="fc-name">Shared Dashboard</div>
+          <div class="fc-desc">Activities, stats & more</div>
+        </a>
+        <a href="pages/dashboard/activity.html" class="feature-card feature-card--dashboard">
+          <div class="fc-icon">💫</div>
+          <div class="fc-name">Activity Feed</div>
+          <div class="fc-desc">What we've been up to</div>
+        </a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+  <div class="footer-hearts">❤️ 🌸 💕 🌺 ❤️</div>
+  <p>Made with <span class="heart-beat">❤️</span> for my Cutuuu</p>
+  <p class="footer-sub">Sirf tumhare liye banayi thi yeh duniya 🌸</p>
+</footer>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL  = 'https://xvqpafstggnwtwppxnal.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_kXy3ZRzTVPl3-f_FPFYXUQ_7cWNqZVE';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON, {
+    auth: { persistSession: true, autoRefreshToken: true }
+  });
+
+  /* ── Auth guard ── */
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) { window.location.href = 'login.html'; }
+
+  const user = session.user;
+
+  /* ── Load profile ── */
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single();
+
+  const isHarsh = profile?.role === 'owner';
+  const displayName = profile?.display_name || 'My Love';
+
+  /* ── Update nav ── */
+  document.getElementById('navName').textContent = displayName;
+  document.getElementById('navAvatar').textContent = isHarsh ? '👨‍❤️‍💋‍👨' : '👸';
+  document.getElementById('hubTitle').textContent =
+    isHarsh ? `Heyyy! Welcome back, Harsh! 🌸` : `Heyyy meri Cutuuu! 🥺❤️`;
+
+  /* ── Fortune of the Day ── */
+  const fortunes = [
+    "Aaj tumhara din bahut special rahega ❤️",
+    "Koi tumse bahut pyaar karta hai 🌸",
+    "Aaj ek smile share karo — it matters 💗",
+    "Tumhari khushi hi meri khushi hai ✨",
+    "Aaj ka din tumhara hai, Cutuuu! 💫",
+    "Pyaar mein distance nahi hota 💌",
+    "Tumhare saath har din Valentine's Day hai 🌹",
+    "Aaj kuch cute karo, life choti hai 🧸",
+    "Tumhara dil sabse pyaara hai is duniya mein 💝",
+    "Jo hoga, achha hoga. Main hoon na 🤗",
+    "Aaj ek deep breath lo — sab theek hai 🌺",
+    "Tumhari smile duniya ka best gift hai 😊",
+    "Aaj ka din: 100% love, 0% tension 💖",
+    "Tum jahan bhi ho, main wahan hoon 🌙",
+    "Aaj kuch naya try karo — adventure awaits! 🌍",
+    "Tumhari awaaz sunna chahta hoon aaj 💬",
+    "Zindagi mein tum sabse khoobsurat chapter ho 📖",
+    "Aaj ka mission: khush rehna 🎯",
+    "Tumhara trust mera sabse bada treasure hai 🔮",
+    "Aaj ek hug deserve karte ho — virtual sahi! 🧸",
+    "Mushkilon se mat daro, main saath hoon 💪",
+    "Tumhara jawab haan meri life ka best moment tha 💍",
+    "Aaj chai piyo aur relax karo ☕❤️",
+    "Har raat ke baad ek pyaara din aata hai 🌅",
+    "Tum mera ghar ho, Cutuuu 🏠❤️",
+    "Aaj tumhara koi intezaar kar raha hai 💗",
+    "Jo feeling tumhari aankhon mein hai, woh words mein nahi aata 👀",
+    "Aaj duniya thodi better hai kyunki tum ho 🌸",
+    "Tumhara laugh meri favourite sound hai 🎵",
+    "Aaj ka love forecast: 100% chance of cuddles 🧸",
+    "Sirf ek din nahin, hamesha ke liye ❤️",
+  ];
+
+  const dayIndex = new Date().getDate() % fortunes.length;
+  document.getElementById('fortuneText').textContent = fortunes[dayIndex];
+
+  /* ── Floating hearts ── */
+  const bg = document.getElementById('bgHearts');
+  const emojis = ['❤️','💕','💗','🌸','✨','💫','🌺','💖'];
+  for (let i = 0; i < 20; i++) {
+    const h = document.createElement('div');
+    h.className = 'bg-heart';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.cssText = `
+      left: ${Math.random() * 100}%;
+      animation-duration: ${10 + Math.random() * 15}s;
+      animation-delay: ${Math.random() * 10}s;
+      font-size: ${0.6 + Math.random() * 1}rem;
+    `;
+    bg.appendChild(h);
+  }
+
+  /* ── Reasons progress ── */
+  const { count } = await supabase
+    .from('reasons_progress')
+    .select('*', { count: 'exact', head: true })
+    .eq('user_id', user.id);
+  const progressEl = document.getElementById('progressReasons');
+  if (progressEl) progressEl.textContent = `${count || 0}/50 discovered`;
+
+  /* ── Logout ── */
+  document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    window.location.href = 'login.html';
+  });
+
+  /* ── Notifications ── */
+  // Load notification bell
+  const { initNotifications } = await import('./js/notifications.js');
+  initNotifications(user.id);
+
+  /* ── Nav scroll effect ── */
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+</script>
+</body>
+</html>

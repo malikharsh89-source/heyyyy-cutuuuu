@@ -321,7 +321,20 @@ function handleQuizAnswer(chosen, btnEl) {
     b.style.pointerEvents = "none";
   });
 
-  /* Celebrate correct answer */
+  /* Show instant reaction message for this question */
+  const optEl = document.getElementById("quizOptions");
+  if (optEl && q.resultMsg) {
+    let msg = document.getElementById("quizInstantFeedback");
+    if (!msg) {
+      msg = document.createElement("div");
+      msg.id = "quizInstantFeedback";
+      msg.style.cssText = "margin-top:14px;padding:10px 14px;border-radius:14px;background:#fff0f5;color:#be185d;font-size:0.92rem;font-weight:600;text-align:center;";
+      optEl.after(msg);
+    }
+    msg.textContent = `${q.emoji || "💕"} ${q.resultMsg}`;
+  }
+
+  /* Celebrate answer */
   if (!prefersReducedMotion) {
     for (let i = 0; i < 5; i++) {
       setTimeout(() => spawnFloatingHeart(document.getElementById("quizCard"), "💕"), i * 100);
@@ -329,13 +342,15 @@ function handleQuizAnswer(chosen, btnEl) {
   }
 
   setTimeout(() => {
+    const fb = document.getElementById("quizInstantFeedback");
+    if (fb) fb.remove();
     quizIndex++;
     if (quizIndex < CONFIG.quiz.length) {
       renderQuiz();
     } else {
       showQuizResult();
     }
-  }, 800);
+  }, 1300);
 }
 
 function showQuizResult() {

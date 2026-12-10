@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f9c6d4" />
+  <title>Login — Cutuuu's Universe ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body class="auth-body">
+
+  <!-- Floating hearts background -->
+  <div class="auth-bg-hearts" id="authBgHearts"></div>
+
+  <div class="auth-container">
+
+    <!-- Logo / Brand -->
+    <div class="auth-brand">
+      <div class="auth-heart-pulse">❤️</div>
+      <h1 class="auth-title">Cutuuu's Universe</h1>
+      <p class="auth-subtitle">Sirf tumhare liye banayi thi yeh duniya 🌸</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="auth-card glass-card" id="loginCard">
+      <h2 class="auth-card-title">Welcome Back 💗</h2>
+      <p class="auth-card-sub">Log in to your little universe</p>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email</label>
+          <input
+            type="email"
+            id="loginEmail"
+            class="form-input"
+            placeholder="your@email.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="loginPassword"
+              class="form-input"
+              placeholder="Your secret password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">👁️</button>
+          </div>
+        </div>
+
+        <div class="form-error hidden" id="loginError">
+          <span id="loginErrorMsg">Something went wrong. Please try again.</span>
+        </div>
+
+        <button type="submit" class="btn-auth" id="loginBtn">
+          <span class="btn-inner">Enter Our Universe 💫</span>
+          <div class="btn-shimmer"></div>
+        </button>
+      </form>
+
+      <!-- First time setup link -->
+      <div class="auth-switch">
+        <span>First time here?</span>
+        <button class="auth-link" id="showSetupBtn">Set up your account ✨</button>
+      </div>
+    </div>
+
+    <!-- First-Time Setup Card (hidden by default) -->
+    <div class="auth-card glass-card hidden" id="setupCard">
+      <h2 class="auth-card-title">First Time Setup ✨</h2>
+      <p class="auth-card-sub">Create your account to enter the universe</p>
+
+      <form class="auth-form" id="setupForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="setupEmail">Your Email</label>
+          <input
+            type="email"
+            id="setupEmail"
+            class="form-input"
+            placeholder="your@email.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="setupName">Your Name</label>
+          <input
+            type="text"
+            id="setupName"
+            class="form-input"
+            placeholder="Harsh or Cutuuu"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="setupPassword">Create Password</label>
+          <input
+            type="password"
+            id="setupPassword"
+            class="form-input"
+            placeholder="Choose a secure password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          />
+          <div class="form-hint">At least 8 characters</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="setupPasswordConfirm">Confirm Password</label>
+          <input
+            type="password"
+            id="setupPasswordConfirm"
+            class="form-input"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <div class="form-error hidden" id="setupError">
+          <span id="setupErrorMsg"></span>
+        </div>
+
+        <button type="submit" class="btn-auth" id="setupBtn">
+          <span class="btn-inner">Create My Account 🌸</span>
+          <div class="btn-shimmer"></div>
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        <button class="auth-link" id="showLoginBtn">← Back to Login</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="cutuuu-toast" class="cutuuu-toast hidden"></div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL  = 'https://xvqpafstggnwtwppxnal.supabase.co';
+    const SUPABASE_ANON = 'sb_publishable_kXy3ZRzTVPl3-f_FPFYXUQ_7cWNqZVE';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON, {
+      auth: { persistSession: true, autoRefreshToken: true }
+    });
+
+    /* ── Redirect if already logged in ── */
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) window.location.href = 'hub.html';
+
+    /* ── Floating hearts ── */
+    const bg = document.getElementById('authBgHearts');
+    const emojis = ['❤️','💕','💗','🌸','✨','💫','🌺','💖'];
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('div');
+      h.className = 'bg-heart';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.cssText = `
+        left: ${Math.random() * 100}%;
+        animation-duration: ${10 + Math.random() * 15}s;
+        animation-delay: ${Math.random() * 10}s;
+        font-size: ${0.6 + Math.random() * 1}rem;
+      `;
+      bg.appendChild(h);
+    }
+
+    /* ── Toggle password visibility ── */
+    document.getElementById('togglePw')?.addEventListener('click', () => {
+      const pw = document.getElementById('loginPassword');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    });
+
+    /* ── Switch between login and setup cards ── */
+    document.getElementById('showSetupBtn')?.addEventListener('click', () => {
+      document.getElementById('loginCard').classList.add('hidden');
+      document.getElementById('setupCard').classList.remove('hidden');
+    });
+    document.getElementById('showLoginBtn')?.addEventListener('click', () => {
+      document.getElementById('setupCard').classList.add('hidden');
+      document.getElementById('loginCard').classList.remove('hidden');
+    });
+
+    /* ── LOGIN ── */
+    document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email    = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn      = document.getElementById('loginBtn');
+      const errDiv   = document.getElementById('loginError');
+      const errMsg   = document.getElementById('loginErrorMsg');
+
+      btn.disabled = true;
+      btn.querySelector('.btn-inner').textContent = 'Entering... ⏳';
+      errDiv.classList.add('hidden');
+
+      try {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        window.location.href = 'hub.html';
+      } catch (err) {
+        errMsg.textContent = err.message === 'Invalid login credentials'
+          ? 'Wrong email or password. Try again! 🥺'
+          : err.message;
+        errDiv.classList.remove('hidden');
+        btn.disabled = false;
+        btn.querySelector('.btn-inner').textContent = 'Enter Our Universe 💫';
+      }
+    });
+
+    /* ── FIRST-TIME SETUP ── */
+    document.getElementById('setupForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email    = document.getElementById('setupEmail').value.trim();
+      const name     = document.getElementById('setupName').value.trim();
+      const password = document.getElementById('setupPassword').value;
+      const confirm  = document.getElementById('setupPasswordConfirm').value;
+      const btn      = document.getElementById('setupBtn');
+      const errDiv   = document.getElementById('setupError');
+      const errMsg   = document.getElementById('setupErrorMsg');
+
+      errDiv.classList.add('hidden');
+
+      if (password !== confirm) {
+        errMsg.textContent = 'Passwords do not match! 🥺';
+        errDiv.classList.remove('hidden');
+        return;
+      }
+
+      if (password.length < 8) {
+        errMsg.textContent = 'Password must be at least 8 characters.';
+        errDiv.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.querySelector('.btn-inner').textContent = 'Creating... ⏳';
+
+      // Determine role based on name
+      const isHarsh  = name.toLowerCase().includes('harsh');
+      const role     = isHarsh ? 'owner' : 'partner';
+      const username = isHarsh ? 'harsh' : 'cutuuu';
+
+      try {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              username,
+              display_name: name,
+              role,
+            }
+          }
+        });
+        if (error) throw error;
+
+        // Auto sign in
+        const { error: loginErr } = await supabase.auth.signInWithPassword({ email, password });
+        if (loginErr) throw loginErr;
+
+        window.location.href = 'hub.html';
+      } catch (err) {
+        errMsg.textContent = err.message;
+        errDiv.classList.remove('hidden');
+        btn.disabled = false;
+        btn.querySelector('.btn-inner').textContent = 'Create My Account 🌸';
+      }
+    });
+  </script>
+</body>
+</html>

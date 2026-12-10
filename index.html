@@ -507,5 +507,38 @@
   <canvas id="confettiCanvas" class="confetti-canvas hidden"></canvas>
 
   <script src="script.js"></script>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- FLOATING "ENTER OUR UNIVERSE" BUTTON        -->
+  <!-- ═══════════════════════════════════════════ -->
+  <a href="hub.html" id="enterUniverseBtn" style="
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.2rem;
+    z-index: 999;
+    background: linear-gradient(135deg, #f472b6, #c084fc);
+    color: white;
+    text-decoration: none;
+    padding: 0.75rem 1.1rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 6px 25px rgba(244,114,182,0.5);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.3s;
+    letter-spacing: 0.3px;
+    animation: float-fab 3s ease-in-out infinite;
+  " onmouseover="this.style.transform='translateY(-3px) scale(1.05)'" onmouseout="this.style.transform=''">
+    ✨ Our Universe
+  </a>
+  <style>
+    @keyframes float-fab {
+      0%,100% { box-shadow: 0 6px 25px rgba(244,114,182,0.5); }
+      50% { box-shadow: 0 10px 35px rgba(244,114,182,0.7); transform: translateY(-3px); }
+    }
+  </style>
 </body>
 </html>
