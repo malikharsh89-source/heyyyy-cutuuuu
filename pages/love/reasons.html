@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f9c6d4" />
+  <title>50 Reasons I Love You ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/features.css" />
+  <style>
+    .reasons-page { min-height: 100vh; background: linear-gradient(135deg, #fff5f8 0%, #f8f0ff 100%); padding-bottom: 80px; }
+    .jar-wrap { text-align: center; padding: 32px 0; }
+    .jar-emoji { font-size: 5rem; animation: gentleFloat 3s ease infinite; }
+    @keyframes gentleFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    .jar-stats { display: flex; justify-content: center; gap: 24px; margin: 16px 0; }
+    .jar-stat { text-align: center; }
+    .jar-stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--deep-rose); font-weight: 700; }
+    .jar-stat-label { font-size: 0.75rem; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+    .btn-pick { width: 100%; max-width: 300px; }
+    .reason-reveal-wrap { max-width: 420px; margin: 24px auto; }
+    .reason-note {
+      background: linear-gradient(135deg, #fff9e6, #ffecd2);
+      border: 2px solid #d4a054;
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(212,160,84,0.2);
+      animation: noteReveal 0.5s var(--spring) both;
+    }
+    @keyframes noteReveal { from{transform:scale(0.8) rotate(-5deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+    .reason-num { font-size: 0.75rem; color: #9b7a3a; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; font-weight: 600; }
+    .reason-text { font-family: 'Dancing Script', cursive; font-size: 1.5rem; color: #5a3a10; line-height: 1.4; }
+    .reasons-grid-reveal { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; margin-top: 32px; }
+    .reason-bubble {
+      width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--pink); background: white;
+      display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;
+      color: var(--text-soft); cursor: pointer; transition: all 0.3s;
+    }
+    .reason-bubble.found { background: linear-gradient(135deg, var(--rose), var(--deep-rose)); border-color: var(--deep-rose); color: white; }
+    .reason-bubble.found:hover { transform: scale(1.1); }
+    .progress-bar-wrap { margin: 20px 0; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .progress-track { height: 10px; background: var(--pink); border-radius: 5px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--rose), var(--deep-rose)); border-radius: 5px; transition: width 0.6s ease; }
+    .all-found-banner { text-align: center; padding: 24px; background: linear-gradient(135deg, var(--rose), var(--deep-rose)); color: white; border-radius: 20px; margin: 24px 0; }
+    .all-found-banner h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 8px; }
+  </style>
+</head>
+<body class="reasons-page">
+<div class="bg-hearts" id="bgHearts"></div>
+
+<nav class="nav" id="mainNav">
+  <a href="../../hub.html" class="back-btn">← Back</a>
+  <div class="nav-logo">50 Reasons ❤️</div>
+  <div></div>
+</nav>
+
+<div class="container">
+  <div class="section-tag" style="margin-top:32px">Love Notes 💕</div>
+  <h1 class="section-title">50 Reasons<br><em>I Love You</em></h1>
+  <p class="section-sub">Pick a note from the jar to reveal a reason 🫙</p>
+
+  <div class="jar-wrap">
+    <div class="jar-emoji">🫙</div>
+    <div class="jar-stats">
+      <div class="jar-stat">
+        <div class="jar-stat-num" id="foundCount">0</div>
+        <div class="jar-stat-label">Found</div>
+      </div>
+      <div class="jar-stat">
+        <div class="jar-stat-num">50</div>
+        <div class="jar-stat-label">Total</div>
+      </div>
+      <div class="jar-stat">
+        <div class="jar-stat-num" id="remainCount">50</div>
+        <div class="jar-stat-label">Remaining</div>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Your collection</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <button class="btn-primary btn-pick" id="pickBtn">Pick a Note 🎲</button>
+  </div>
+
+  <div class="reason-reveal-wrap hidden" id="reasonReveal">
+    <div class="reason-note" id="reasonNote">
+      <div class="reason-num" id="reasonNum">Reason #1</div>
+      <div class="reason-text" id="reasonText"></div>
+    </div>
+  </div>
+
+  <div class="all-found-banner hidden" id="allFoundBanner">
+    <div style="font-size:2.5rem;margin-bottom:8px">🎉</div>
+    <h3>Tune saari wajahein dhoondh li!</h3>
+    <p>50 reasons… aur phir bhi list khatam nahi hoti ❤️</p>
+    <button class="btn-secondary" id="resetBtn" style="margin-top:16px;border-color:white;color:white">Reset & Discover Again 🔄</button>
+  </div>
+
+  <div class="reasons-grid-reveal" id="reasonBubbles"></div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const supabase = createClient('https://xvqpafstggnwtwppxnal.supabase.co', 'sb_publishable_kXy3ZRzTVPl3-f_FPFYXUQ_7cWNqZVE', { auth: { persistSession: true } });
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) { window.location.href = '../../login.html'; }
+  const userId = session.user.id;
+
+  const REASONS = [
+    "Tumhari muskaan meri favourite notification hai",
+    "Tum khush hoti ho toh mera din ban jaata hai",
+    "Tumhare nakhre bhi special hain, madam ji",
+    "Tumhare saath ordinary moments bhi special lagte hain",
+    "Among billions, tum meri favourite ho",
+    "Tum jab argue karti ho, tab bhi cute lagti ho",
+    "Tumhari awaaz sunna chahta hoon, hamesha",
+    "Tum mujhe better banana chahti ho",
+    "Tumhara trust mera sabse bada gift hai",
+    "Tum mujhe exactly samajhti ho",
+    "Tumhara laugh meri favourite sound hai",
+    "Tum mera ghar ho",
+    "Tumhare saath chuppi bhi comfortable hoti hai",
+    "Tum itni strong ho, aur tum jaanti bhi nahi",
+    "Tumhari aankhon mein ek poori duniya hai",
+    "Tum kabhi pretend nahi karti",
+    "Tumhara care karna unmatched hai",
+    "Tum naye ideas se kabhi nahi darti",
+    "Tumhare saath har din ek adventure hai",
+    "Tum mujhe judge nahi karti",
+    "Tumhara patience mujhse zyaada hai (aur hona bhi chahiye)",
+    "Tum jab chhoti si cheez mein khush hoti ho",
+    "Tumhara dil sabse bada hai is duniya mein",
+    "Tum honestly bolti ho, chahe sach mushkil ho",
+    "Tumhari zid mujhe smile deti hai",
+    "Tum dreams seriously leti ho",
+    "Tumhare saath future sochna achha lagta hai",
+    "Tum khud pe believe karti ho",
+    "Tumhari style unmatched hai",
+    "Tum jab poetry ki tarah baat karti ho",
+    "Tumhara kindness — strangers ke liye bhi",
+    "Tum meri mistakes mujhse zyaada yaad nahi rakhti",
+    "Tumhare saath silence bhi conversation hai",
+    "Tum never give up — even when it's hard",
+    "Tumhara snort laugh, jo accidentaly aata hai",
+    "Tum mujhe feel karaati ho ki main kuch zyaada hoon",
+    "Tumhari favourite playlist = meri favourite playlist",
+    "Tum mujhe challenge karti ho",
+    "Tumhare saath road trips best hote hain",
+    "Tum food seriously lete ho — mujhe pasand hai",
+    "Tumhara overthinking bhi cute hai",
+    "Tum always show up — even when tired",
+    "Tumhara voice cracking when you're emotional",
+    "Tum mujhe compliment ek dum honestly deti ho",
+    "Tumhari story — jo tumne mujhe batai",
+    "Tum mera hand hold karti ho jab main nervous hoon",
+    "Tumhara 'koi baat nahi' — sab theek kar deta hai",
+    "Tum sirf tum ho — aur woh kaafi hai",
+    "Tum meri best friend bhi ho",
+    "Main tumse pyaar karta hoon — without any reason needed",
+  ];
+
+  let revealedIds = new Set();
+
+  async function loadProgress() {
+    const { data } = await supabase.from('reasons_progress').select('reason_id').eq('user_id', userId);
+    revealedIds = new Set((data || []).map(r => r.reason_id));
+    renderBubbles();
+    updateStats();
+  }
+
+  function renderBubbles() {
+    const grid = document.getElementById('reasonBubbles');
+    grid.innerHTML = '';
+    for (let i = 1; i <= 50; i++) {
+      const b = document.createElement('div');
+      b.className = `reason-bubble ${revealedIds.has(i) ? 'found' : ''}`;
+      b.textContent = revealedIds.has(i) ? '❤️' : i;
+      b.title = revealedIds.has(i) ? REASONS[i - 1] : `Reason #${i} — not yet revealed`;
+      if (revealedIds.has(i)) {
+        b.addEventListener('click', () => showReason(i));
+      }
+      grid.appendChild(b);
+    }
+  }
+
+  function updateStats() {
+    const found = revealedIds.size;
+    const remain = 50 - found;
+    const pct = Math.round((found / 50) * 100);
+    document.getElementById('foundCount').textContent = found;
+    document.getElementById('remainCount').textContent = remain;
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    if (found >= 50) {
+      document.getElementById('pickBtn').classList.add('hidden');
+      document.getElementById('allFoundBanner').classList.remove('hidden');
+    }
+  }
+
+  function showReason(id) {
+    const wrap = document.getElementById('reasonReveal');
+    wrap.classList.remove('hidden');
+    document.getElementById('reasonNum').textContent = `Reason #${id}`;
+    document.getElementById('reasonText').textContent = `"${REASONS[id - 1]}"`;
+
+    // Re-trigger animation
+    const note = document.getElementById('reasonNote');
+    note.style.animation = 'none';
+    requestAnimationFrame(() => { note.style.animation = ''; });
+
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  document.getElementById('pickBtn')?.addEventListener('click', async () => {
+    // Find unrevealed reasons
+    const unrevealed = [];
+    for (let i = 1; i <= 50; i++) {
+      if (!revealedIds.has(i)) unrevealed.push(i);
+    }
+    if (!unrevealed.length) return;
+
+    const randomId = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+
+    // Save to DB
+    const { error } = await supabase.from('reasons_progress').upsert({
+      user_id: userId,
+      reason_id: randomId,
+    }, { onConflict: 'user_id,reason_id' });
+
+    if (!error) {
+      revealedIds.add(randomId);
+      showReason(randomId);
+      renderBubbles();
+      updateStats();
+    }
+  });
+
+  document.getElementById('resetBtn')?.addEventListener('click', async () => {
+    if (!confirm('Reset all reasons? You can discover them all again! 🌸')) return;
+    await supabase.from('reasons_progress').delete().eq('user_id', userId);
+    revealedIds = new Set();
+    document.getElementById('reasonReveal').classList.add('hidden');
+    document.getElementById('allFoundBanner').classList.add('hidden');
+    document.getElementById('pickBtn').classList.remove('hidden');
+    renderBubbles();
+    updateStats();
+  });
+
+  // Floating hearts
+  const bg = document.getElementById('bgHearts');
+  ['❤️','💕','💗','🌸','✨'].forEach((e, i) => {
+    const h = document.createElement('div');
+    h.className = 'bg-heart';
+    h.textContent = e;
+    h.style.cssText = `left:${10+i*18}%;animation-duration:${12+i*2}s;animation-delay:${i*2}s;font-size:0.7rem;`;
+    bg.appendChild(h);
+  });
+
+  loadProgress();
+</script>
+</body>
+</html>

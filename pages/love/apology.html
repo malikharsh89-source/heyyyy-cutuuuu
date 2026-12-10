@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Apology Corner 🥺 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .apology-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 50%, #fff8f0 100%); padding: 1.5rem; display: flex; flex-direction: column; align-items: center; }
+  .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .apology-wrap { max-width: 460px; width: 100%; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.4rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 1.8rem; }
+  .poem-card { background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(252,231,243,0.65)); backdrop-filter: blur(16px); border: 2px solid #fbcfe8; border-radius: 24px; padding: 2rem 1.6rem; text-align: center; box-shadow: 0 10px 35px rgba(244,114,182,0.15); margin-bottom: 1.5rem; }
+  .poem-emoji { font-size: 2.8rem; margin-bottom: 0.8rem; }
+  .poem-lines { font-family: 'Lora', serif; font-size: 1.2rem; line-height: 2; color: var(--rose-dark); font-style: italic; font-weight: 500; }
+  .sincere-card { background: white; border-radius: 24px; padding: 1.8rem; box-shadow: 0 6px 24px rgba(0,0,0,0.07); border: 1px solid #fce7f3; margin-bottom: 1.5rem; }
+  .sincere-card p { font-family: 'Lora', serif; font-size: 1rem; line-height: 1.8; color: var(--text-dark); margin-bottom: 0.9rem; }
+  .sincere-card p:last-child { margin-bottom: 0; }
+  .reply-card { background: white; border-radius: 24px; padding: 1.5rem; box-shadow: 0 6px 24px rgba(0,0,0,0.07); border: 1px solid #fce7f3; }
+  .reply-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--rose-dark); margin-bottom: 0.8rem; }
+  .reply-input { width: 100%; padding: 0.85rem 1rem; border: 2px solid #fce7f3; border-radius: 14px; font-family: inherit; font-size: 0.95rem; min-height: 85px; resize: vertical; outline: none; box-sizing: border-box; margin-bottom: 1rem; }
+  .reply-input:focus { border-color: #f472b6; }
+  .btn-row { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .btn-forgive { flex: 1; background: var(--gradient-love); color: white; border: none; padding: 0.9rem 1.2rem; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+  .btn-talk { flex: 1; background: #fdf4ff; color: #9333ea; border: 2px solid #e9d5ff; padding: 0.9rem 1.2rem; border-radius: 50px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<div class="apology-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <div class="apology-wrap">
+    <h1 class="page-title">🥺 Apology Corner</h1>
+    <p class="page-subtitle">Dil se, sirf tumhare liye ❤️</p>
+
+    <div class="poem-card">
+      <div class="poem-emoji">🌹🥺</div>
+      <div class="poem-lines">
+        Arey bhagyawan maan bhi jaa,<br>
+        Ladna befizul hai,<br>
+        Pyar dikhne na kya aankhon mein,<br>
+        Badi dhool hai.
+      </div>
+    </div>
+
+    <div class="sincere-card">
+      <p>I don't want to force you to smile. I just want you to know that your feelings matter to me, and whenever you're ready, I'll be here.</p>
+      <p>Kabhi galti karta hoon, kabhi samajhne mein late ho jaata hoon — par tumse pyaar karna kabhi kam nahi hota. Tum meri sabse pyaari zindagi ho, Cutuuu. ❤️</p>
+    </div>
+
+    <div class="reply-card">
+      <div class="reply-title">💬 Tell Harsh how you feel</div>
+      <textarea class="reply-input" id="replyNote" placeholder="Write anything on your heart — whenever you're ready..."></textarea>
+      <div class="btn-row">
+        <button class="btn-forgive" onclick="sendApologyReply('forgiven')">Maaf Kiya 🥺❤️</button>
+        <button class="btn-talk" onclick="sendApologyReply('need_time')">Send Note 💌</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, getOtherUserId, sendNotification, logActivity, showToast } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+const currentUser = await requireAuth('../../login.html');
+
+window.sendApologyReply = async function(kind) {
+  const note = document.getElementById('replyNote').value.trim();
+  const content = note || (kind === 'forgiven' ? 'Maaf kiya 🥺❤️' : 'Need a little time & love 🌸');
+  try {
+    const otherId = await getOtherUserId(currentUser.id);
+    await supabase.from('shared_messages').insert({
+      sender_id: currentUser.id,
+      recipient_id: otherId,
+      feature: 'apology',
+      content
+    });
+    if (otherId) {
+      await sendNotification(otherId, currentUser.id, 'apology', kind === 'forgiven' ? '🥺❤️ Apology Response' : '💌 Heart Note', content.substring(0, 100));
+    }
+    await logActivity(currentUser.id, 'apology_reply', kind === 'forgiven' ? 'Sent a sweet forgiveness ❤️' : 'Shared feelings in Apology Corner 💌');
+    document.getElementById('replyNote').value = '';
+    showToast(kind === 'forgiven' ? 'Aww ❤️ Sent with so much love!' : 'Your feelings were saved & shared 💌');
+  } catch {
+    showToast('Saved locally 💕');
+  }
+};
+</script>
+</body>
+</html>

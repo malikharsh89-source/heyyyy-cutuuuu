@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Fortune of the Day 🔮 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .fortune-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 40%, #1a0a2e 100%); position: relative; overflow: hidden; }
+  .stars-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star-dot { position: absolute; border-radius: 50%; background: white; animation: twinkle var(--d, 3s) ease-in-out infinite; }
+  @keyframes twinkle { 0%,100%{opacity:0.2;transform:scale(1)} 50%{opacity:1;transform:scale(1.4)} }
+  .fortune-container { position: relative; z-index: 1; max-width: 420px; width: 100%; text-align: center; }
+  .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; margin-bottom: 2rem; transition: color 0.3s; }
+  .back-btn:hover { color: white; }
+  .fortune-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: #e8c5ff; margin-bottom: 0.4rem; text-shadow: 0 0 20px rgba(200,100,255,0.5); }
+  .fortune-subtitle { color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-bottom: 2.5rem; }
+  .crystal-ball-wrap { position: relative; display: inline-block; margin-bottom: 2rem; cursor: pointer; }
+  .crystal-ball { width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.4), rgba(150,80,255,0.3) 40%, rgba(80,0,180,0.8) 80%); box-shadow: 0 0 40px rgba(150,80,255,0.6), 0 0 80px rgba(150,80,255,0.3), inset 0 0 40px rgba(255,255,255,0.1); animation: float 4s ease-in-out infinite; position: relative; overflow: hidden; }
+  .crystal-ball::before { content: ''; position: absolute; top: 20%; left: 25%; width: 35%; height: 25%; background: rgba(255,255,255,0.3); border-radius: 50%; transform: rotate(-30deg); filter: blur(3px); }
+  .crystal-ball .orb-emoji { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 3rem; animation: pulse-soft 2s ease-in-out infinite; }
+  .crystal-base { width: 80px; height: 20px; background: linear-gradient(135deg, #6b21a8, #9333ea); border-radius: 50%; margin: 0 auto; box-shadow: 0 4px 15px rgba(150,80,255,0.4); }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes pulse-soft { 0%,100%{opacity:0.8} 50%{opacity:1} }
+  .tap-hint { color: rgba(255,255,255,0.5); font-size: 0.85rem; margin-bottom: 2rem; animation: fade-pulse 2s ease-in-out infinite; }
+  @keyframes fade-pulse { 0%,100%{opacity:0.4} 50%{opacity:0.9} }
+  .fortune-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border: 1px solid rgba(200,150,255,0.3); border-radius: 24px; padding: 2rem; margin-bottom: 1.5rem; position: relative; overflow: hidden; display: none; }
+  .fortune-card.revealed { display: block; animation: reveal-fortune 0.8s ease forwards; }
+  @keyframes reveal-fortune { from{opacity:0;transform:scale(0.8) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .fortune-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(200,150,255,0.1), transparent); pointer-events: none; }
+  .fortune-emoji-big { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+  .fortune-text { font-family: 'Lora', serif; font-size: 1.15rem; line-height: 1.8; color: #f0d9ff; font-style: italic; margin-bottom: 1rem; }
+  .fortune-date-label { color: rgba(255,255,255,0.4); font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; }
+  .fortune-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-share { background: linear-gradient(135deg, #9333ea, #7c3aed); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 50px; font-size: 0.9rem; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 0.5rem; }
+  .btn-share:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(147,51,234,0.4); }
+  .fortune-history { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1.2rem; margin-top: 1rem; display: none; }
+  .fortune-history.show { display: block; animation: fade-in 0.4s ease; }
+  .history-title { color: rgba(255,255,255,0.6); font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .history-item { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+  .history-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="stars-bg" id="starsBg"></div>
+<div class="fortune-page">
+  <div class="fortune-container">
+    <a href="../../hub.html" class="back-btn">← Back to Universe</a>
+    <h1 class="fortune-title">🔮 Fortune of the Day</h1>
+    <p class="fortune-subtitle">Your magical message from the universe ✨</p>
+
+    <div class="crystal-ball-wrap" id="crystalWrap" onclick="revealFortune()">
+      <div class="crystal-ball">
+        <span class="orb-emoji">🔮</span>
+      </div>
+      <div class="crystal-base"></div>
+    </div>
+
+    <p class="tap-hint" id="tapHint">Tap the crystal ball to reveal your fortune 🌟</p>
+
+    <div class="fortune-card" id="fortuneCard">
+      <span class="fortune-emoji-big" id="fortuneEmoji"></span>
+      <p class="fortune-text" id="fortuneText"></p>
+      <p class="fortune-date-label" id="fortuneDate"></p>
+    </div>
+
+    <div class="fortune-actions" id="fortuneActions" style="display:none">
+      <button class="btn-share" onclick="shareToPartner()">💌 Share with Harsh</button>
+    </div>
+
+    <div class="fortune-history" id="fortuneHistory">
+      <p class="history-title">📜 Recent Fortunes</p>
+      <div id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, getCurrentUser, sendNotification, showToast, getOtherUserId } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+const FORTUNES = [
+  { emoji: '🌸', text: 'Today, love blooms in the smallest moments. Notice the little things — a smile, a thought, a heartbeat — they all carry Harsh\'s love for you.' },
+  { emoji: '💫', text: 'The universe has written your story in the stars. Every step you take today moves you closer to something beautiful.' },
+  { emoji: '🌙', text: 'Even on quiet days, you are deeply cherished. Your presence makes the world softer and warmer for everyone around you.' },
+  { emoji: '🌺', text: 'Joy is waiting just around the corner. Keep your heart open today — a sweet surprise may find its way to you.' },
+  { emoji: '💝', text: 'You are someone\'s entire universe. The love surrounding you is real, steady, and endless — like the ocean that never stops reaching the shore.' },
+  { emoji: '⭐', text: 'Your heart is your greatest gift. The courage to love deeply, to feel fully — that is magic that very few people carry.' },
+  { emoji: '🦋', text: 'Something wonderful is unfolding in your life. Trust the journey, even when you cannot see where the path leads.' },
+  { emoji: '🌈', text: 'After every storm, there is calm. After every tear, there is laughter. Your brightest days are still ahead of you.' },
+  { emoji: '💖', text: 'You are thought of with so much tenderness today. Somewhere, someone is smiling just because you exist in this world.' },
+  { emoji: '🌟', text: 'The love you give returns to you multiplied. Keep loving freely and openly — it is your superpower.' },
+  { emoji: '🍃', text: 'Take a gentle breath today. You are doing better than you think, and you are more loved than you know.' },
+  { emoji: '🌙', text: 'Your laugh is contagious. Your kindness is rare. Your heart is extraordinary. Never forget what makes you so special.' },
+  { emoji: '💫', text: 'Today is a perfect day to feel beautiful — because you are. Inside and out, in ways that words cannot fully capture.' },
+  { emoji: '🌸', text: 'Some bonds are written in the universe long before two people meet. Yours is one of those rare, fated connections.' },
+  { emoji: '🎀', text: 'Happiness is not far from you today. It lives in a warm cup of chai, a gentle memory, and knowing you are adored.' },
+  { emoji: '💕', text: 'You deserve every good thing that comes to you. Do not shrink yourself — you were made to be loved fully and completely.' },
+  { emoji: '🌺', text: 'The little moments of today will become the treasured memories of tomorrow. Savour them slowly.' },
+  { emoji: '✨', text: 'You are carrying more strength than you realize. The universe sees everything you\'ve overcome, and it is so proud of you.' },
+  { emoji: '🧸', text: 'Someone is wishing you warmth and comfort right now. You are wrapped in invisible hugs that travel across any distance.' },
+  { emoji: '💌', text: 'An unexpected smile is coming your way today. Keep your eyes open — the universe has tiny gifts planned for you.' },
+  { emoji: '🌼', text: 'Your soul is a garden. Every kind thought you plant, every sweet memory you tend — it grows into something breathtaking.' },
+  { emoji: '🔮', text: 'Trust your intuition today. Your heart already knows what it needs. Listen closely — it is speaking softly but clearly.' },
+  { emoji: '💜', text: 'You are someone\'s safe place, their comfort, their home. That is one of the most beautiful things a person can be.' },
+  { emoji: '🌙', text: 'Even the moon has phases, but it never stops being the moon. You are allowed to have quiet days and still be extraordinary.' },
+  { emoji: '🌟', text: 'Romance is not only in grand gestures — it lives in the way someone remembers how you like your chai, in the texts that say "I was thinking of you."' },
+  { emoji: '🌸', text: 'Today carry your heart lightly. Let go of what weighs you down, and let love lift you instead.' },
+  { emoji: '🦋', text: 'You are in a chapter of your story that will one day make perfect sense. Trust the author — it is a beautiful plot.' },
+  { emoji: '💫', text: 'The warmth you feel when someone truly loves you — hold onto that. It is proof that magic is real.' },
+  { emoji: '🎀', text: 'You make everything prettier just by being present. Your energy, your laugh, your eyes — they light up every room.' },
+  { emoji: '💝', text: 'Today is a day to receive love gracefully. Let yourself be cherished. You have earned every tender, beautiful thing.' }
+];
+
+let currentUser = null;
+let revealed = false;
+
+async function init() {
+  currentUser = await requireAuth('../../login.html');
+  generateStars();
+  loadHistory();
+}
+
+function generateStars() {
+  const bg = document.getElementById('starsBg');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star-dot';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+    bg.appendChild(s);
+  }
+}
+
+window.revealFortune = function() {
+  if (revealed) return;
+  revealed = true;
+  const today = new Date();
+  const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+  const idx = dayOfYear % FORTUNES.length;
+  const fortune = FORTUNES[idx];
+
+  document.getElementById('fortuneEmoji').textContent = fortune.emoji;
+  document.getElementById('fortuneText').textContent = fortune.text;
+  document.getElementById('fortuneDate').textContent = today.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  const card = document.getElementById('fortuneCard');
+  card.classList.add('revealed');
+  document.getElementById('fortuneActions').style.display = 'flex';
+  document.getElementById('tapHint').style.display = 'none';
+  document.getElementById('fortuneHistory').classList.add('show');
+
+  // Save to localStorage
+  const history = JSON.parse(localStorage.getItem('fortune_history') || '[]');
+  const dateKey = today.toISOString().split('T')[0];
+  if (!history.find(h => h.date === dateKey)) {
+    history.unshift({ date: dateKey, emoji: fortune.emoji, text: fortune.text.substring(0, 60) + '...' });
+    if (history.length > 7) history.pop();
+    localStorage.setItem('fortune_history', JSON.stringify(history));
+  }
+  loadHistory();
+};
+
+window.shareToPartner = async function() {
+  try {
+    const otherId = await getOtherUserId(currentUser.id);
+    if (!otherId) { showToast('Partner not connected yet 💫'); return; }
+    const today = new Date();
+    const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+    const fortune = FORTUNES[dayOfYear % FORTUNES.length];
+    await sendNotification(otherId, currentUser.id, 'fortune', '🔮 Fortune Shared', `Cutuuu shared today's fortune with you: "${fortune.text.substring(0, 80)}..."`);
+    showToast('Fortune shared with Harsh! 💌✨');
+  } catch (e) { showToast('Shared locally! 💫'); }
+};
+
+function loadHistory() {
+  const history = JSON.parse(localStorage.getItem('fortune_history') || '[]');
+  const list = document.getElementById('historyList');
+  if (!history.length) { list.innerHTML = '<p style="color:rgba(255,255,255,0.4);font-size:0.85rem;text-align:center">No past fortunes yet ✨</p>'; return; }
+  list.innerHTML = history.map(h => `<div class="history-item"><span>${h.emoji} ${h.text}</span><span style="white-space:nowrap;margin-left:0.5rem">${h.date}</span></div>`).join('');
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#1a0a30"/>
+  <title>Sky Full of Wishes ⭐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/base.css"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#0d0821;min-height:100vh;color:white;font-family:'Inter',sans-serif;overflow-x:hidden;}
+    .nav{background:rgba(13,8,33,0.9);border-bottom-color:rgba(255,255,255,0.08);}
+    .back-btn{color:rgba(255,255,255,0.7)!important;}
+    .nav-logo{color:white!important;}
+    .sky-wrap{position:relative;min-height:calc(100vh - 60px);overflow:hidden;}
+    .sky-gradient{position:absolute;inset:0;background:radial-gradient(ellipse at top,#1a0a40 0%,#0d0821 50%,#050310 100%);pointer-events:none;}
+    /* Nebula */
+    .nebula{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;}
+    .nebula-1{width:400px;height:400px;top:-100px;right:-100px;background:rgba(100,0,150,0.15);}
+    .nebula-2{width:300px;height:300px;bottom:20%;left:-80px;background:rgba(0,50,150,0.1);}
+    /* Shooting star */
+    .shooting-star{position:absolute;width:100px;height:2px;background:linear-gradient(90deg,white,transparent);border-radius:1px;animation:shoot 3s linear infinite;opacity:0;pointer-events:none;}
+    @keyframes shoot{0%{opacity:0;left:-100px;top:20%}5%{opacity:1}95%{opacity:1}100%{opacity:0;left:110%;top:30%}}
+    /* Stars */
+    .star{position:absolute;cursor:pointer;transition:transform 0.3s var(--spring),filter 0.3s;border:none;background:none;padding:0;line-height:1;}
+    .star:hover{transform:scale(1.5);}
+    .star.found{filter:drop-shadow(0 0 8px gold);}
+    .star-pulse{animation:star-twinkle ease infinite;}
+    @keyframes star-twinkle{0%,100%{opacity:0.5;transform:scale(1);}50%{opacity:1;transform:scale(1.2);}}
+    /* HUD */
+    .sky-hud{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:12px;align-items:center;background:rgba(0,0,0,0.4);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:50px;padding:8px 20px;}
+    .sky-hud-text{font-size:0.85rem;color:rgba(255,255,255,0.8);font-weight:600;}
+    .random-btn{padding:6px 14px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:50px;color:white;font-size:0.8rem;cursor:pointer;transition:all 0.2s;}
+    .random-btn:hover{background:rgba(255,255,255,0.2);}
+    /* Wish popup */
+    .wish-popup{
+      position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+      background:rgba(20,10,50,0.95);backdrop-filter:blur(20px);
+      border:1px solid rgba(255,215,0,0.3);border-radius:20px;padding:20px 24px;
+      max-width:min(380px,90vw);z-index:100;opacity:0;
+      transition:all 0.4s var(--spring);pointer-events:none;text-align:center;
+    }
+    .wish-popup.visible{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+    .wish-popup-num{font-size:0.72rem;color:gold;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;}
+    .wish-popup-text{font-family:'Dancing Script',cursive;font-size:1.3rem;color:white;line-height:1.5;}
+    .wish-popup-close{margin-top:12px;background:none;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);border-radius:50px;padding:4px 14px;font-size:0.78rem;cursor:pointer;}
+    /* Progress bar */
+    .progress-bar-sky{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:min(300px,80vw);background:rgba(0,0,0,0.4);border-radius:50px;height:6px;overflow:hidden;}
+    .progress-bar-sky-fill{height:100%;background:linear-gradient(90deg,gold,#f9c6d4);border-radius:50px;transition:width 0.5s ease;}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../../hub.html" class="back-btn">← Back</a>
+  <div class="nav-logo">Sky of Wishes ⭐</div>
+  <div></div>
+</nav>
+
+<div class="sky-wrap" id="skyWrap">
+  <div class="sky-gradient"></div>
+  <div class="nebula nebula-1"></div>
+  <div class="nebula nebula-2"></div>
+  <div class="shooting-star" id="shootingStar" style="animation-delay:4s;"></div>
+
+  <div class="sky-hud">
+    <span class="sky-hud-text" id="hudText">0/30 wishes</span>
+    <button class="random-btn" id="randomBtn">Random ⭐</button>
+  </div>
+
+  <!-- Stars rendered by JS -->
+  <div id="starsContainer"></div>
+
+  <!-- Wish popup -->
+  <div class="wish-popup" id="wishPopup">
+    <div class="wish-popup-num" id="wishNum">Wish #1</div>
+    <div class="wish-popup-text" id="wishText"></div>
+    <button class="wish-popup-close" id="closeWish">Close ✕</button>
+  </div>
+
+  <div class="progress-bar-sky">
+    <div class="progress-bar-sky-fill" id="skyProgress" style="width:0%"></div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase = createClient('https://xvqpafstggnwtwppxnal.supabase.co','sb_publishable_kXy3ZRzTVPl3-f_FPFYXUQ_7cWNqZVE',{auth:{persistSession:true}});
+const {data:{session}} = await supabase.auth.getSession();
+if(!session){window.location.href='../../login.html';}
+const userId = session.user.id;
+
+const WISHES = [
+  "Wish: Tumhare saath ek lifetime of adventures ✈️",
+  "Tum literally glowing ho aaj 🌟",
+  "Wish: Har mushkil mein tumhara haath hamare saath ho ❤️",
+  "Tumhari smile duniya ki best cheez hai 😊",
+  "Wish: Hum saath milke ek aur ek gyarah bane 💪",
+  "Tumhari aankhein stars se zyaada bright hain ✨",
+  "Wish: Kabhi bhi tumhare aansu ki wajah main na banu 🥺",
+  "Tum jahan bhi ho, us jagah ko better bana deti ho 🌸",
+  "Wish: Pehli mulaqaat (30 March 2024) ka woh moment phir se jiyo 💕",
+  "Tumhara laugh meri therapy hai 😂❤️",
+  "Wish: Tumhari har khwaish puri ho ⭐",
+  "Tum cutest person ho is universe mein, confirmed 👑",
+  "Wish: 5 November 2024 se shuru hua yeh safar hamesha chale ❤️",
+  "Tumhare nakhre bhi adorable lagte hain 💗",
+  "Wish: Hum ek din saath woh jagah jayein jo tumne dream kiya hai 🌍",
+  "Tum sirf exist karke duniya better karti ho 🌺",
+  "Wish: Tumhari zindagi mein hamesha kuch celebrate karne ka reason ho 🎉",
+  "Tumhara hath pakad ke chalna — best feeling in the world 🤝",
+  "Wish: Kabhi bhi tum lonely feel na karo 💝",
+  "Tum mere liye choose karna — best decision tha meri life ka ✨",
+  "Wish: Tumhara kal aaj se bhi achha ho 🌅",
+  "Tumhara 'hmm' bolne ka tarika — seriously cute 🌸",
+  "Wish: Hamesha yeh wala pyaar bana rahe 💓",
+  "Tum jab bhi muskarati ho, sun mera din ban jaata hai ☀️",
+  "Wish: Tumhare parents hamesha proud rahe tum pe 🙏",
+  "Tumhara voice — literally my favourite sound 🎵",
+  "Wish: Hum saath grow karte rahein, hamesha 🌱",
+  "Tum meri duniya ka sabse khoobsurat hissa ho 💫",
+  "Wish: Is universe mein hum baar baar milen ♾️",
+  "Main bahut zyaada pyaar karta hoon tumse — iss star se zyaada 🌟❤️",
+];
+
+// Positions for 30 stars
+const POSITIONS = Array.from({length:30},(_,i)=>{
+  const angle=(i/30)*360;
+  const r=15+Math.random()*35;
+  return {
+    left: 50+r*Math.cos(angle*Math.PI/180),
+    top: 10+Math.random()*75,
+    size: 1.2+Math.random()*1.6,
+    delay: Math.random()*3,
+    duration: 2+Math.random()*3,
+  };
+});
+
+let foundIds = new Set();
+
+async function loadProgress(){
+  const {data}=await supabase.from('star_discoveries').select('star_id').eq('user_id',userId);
+  foundIds=new Set((data||[]).map(r=>r.star_id));
+  renderStars();
+  updateHUD();
+}
+
+function renderStars(){
+  const container=document.getElementById('starsContainer');
+  container.innerHTML='';
+  POSITIONS.forEach((pos,i)=>{
+    const btn=document.createElement('button');
+    const found=foundIds.has(i+1);
+    btn.className=`star star-pulse ${found?'found':''}`;
+    btn.style.cssText=`left:${pos.left}%;top:${pos.top}%;font-size:${pos.size}rem;animation-duration:${pos.duration}s;animation-delay:${pos.delay}s;`;
+    btn.textContent=found?'🌟':'⭐';
+    btn.title=found?WISHES[i]:`Star #${i+1} — tap to discover`;
+    btn.addEventListener('click',()=>revealStar(i+1));
+    container.appendChild(btn);
+  });
+}
+
+function updateHUD(){
+  const pct=Math.round((foundIds.size/30)*100);
+  document.getElementById('hudText').textContent=`${foundIds.size}/30 wishes discovered`;
+  document.getElementById('skyProgress').style.width=pct+'%';
+}
+
+async function revealStar(id){
+  if(!foundIds.has(id)){
+    await supabase.from('star_discoveries').upsert({user_id:userId,star_id:id},{onConflict:'user_id,star_id'});
+    foundIds.add(id);
+    renderStars();
+    updateHUD();
+  }
+  document.getElementById('wishNum').textContent=`Wish #${id}`;
+  document.getElementById('wishText').textContent=WISHES[id-1];
+  document.getElementById('wishPopup').classList.add('visible');
+}
+
+document.getElementById('closeWish').addEventListener('click',()=>document.getElementById('wishPopup').classList.remove('visible'));
+
+document.getElementById('randomBtn').addEventListener('click',()=>{
+  const undiscovered=[];
+  for(let i=1;i<=30;i++){if(!foundIds.has(i))undiscovered.push(i);}
+  if(!undiscovered.length){revealStar(Math.ceil(Math.random()*30));return;}
+  revealStar(undiscovered[Math.floor(Math.random()*undiscovered.length)]);
+});
+
+// Periodic shooting star
+function triggerShoot(){
+  const ss=document.getElementById('shootingStar');
+  ss.style.top=`${10+Math.random()*40}%`;
+  ss.style.animation='none';
+  requestAnimationFrame(()=>{ss.style.animation=`shoot ${2+Math.random()*2}s linear`;});
+  setTimeout(triggerShoot,8000+Math.random()*7000);
+}
+setTimeout(triggerShoot,3000);
+
+loadProgress();
+</script>
+</body>
+</html>

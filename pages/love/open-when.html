@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#f9c6d4"/>
+  <title>Open When... 💌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@400;600;700&family=Lora:ital,wght@0,400;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/base.css"/>
+  <link rel="stylesheet" href="../../css/features.css"/>
+  <style>
+    body{background:linear-gradient(135deg,#fff5f8 0%,#f8f0ff 100%);min-height:100vh;padding-bottom:80px;}
+    .ow-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px;margin-top:32px;}
+    .ow-card{background:white;border:2px solid var(--pink);border-radius:20px;padding:22px 14px;text-align:center;cursor:pointer;transition:all 0.3s;position:relative;}
+    .ow-card:hover{transform:translateY(-5px);border-color:var(--rose);box-shadow:0 10px 28px rgba(201,85,120,0.15);}
+    .ow-card.opened{background:rgba(249,198,212,0.08);border-color:var(--rose);}
+    .ow-card-icon{font-size:2.8rem;display:block;margin-bottom:10px;}
+    .ow-card-title{font-family:'Playfair Display',serif;font-size:0.88rem;font-weight:700;color:var(--dark-mid);margin-bottom:4px;line-height:1.3;}
+    .ow-card-sub{font-size:0.7rem;color:var(--text-soft);}
+    .ow-opened-badge{position:absolute;top:8px;right:8px;background:var(--rose);color:white;border-radius:50%;width:20px;height:20px;font-size:0.65rem;display:flex;align-items:center;justify-content:center;font-weight:700;}
+    /* Modal */
+    .letter-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn 0.3s ease;}
+    .letter-modal-inner{
+      background:linear-gradient(160deg,#fff9f5 0%,#fff5f8 100%);
+      border-radius:24px;padding:36px 28px;max-width:500px;width:100%;max-height:85vh;overflow-y:auto;
+      box-shadow:0 24px 64px rgba(0,0,0,0.25);
+      animation:fadeInUp 0.4s var(--spring) both;
+      position:relative;
+    }
+    .letter-modal-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:1.3rem;cursor:pointer;opacity:0.5;padding:4px;}
+    .letter-modal-close:hover{opacity:1;}
+    .letter-envelope-top{text-align:center;margin-bottom:20px;}
+    .letter-envelope-icon{font-size:3rem;display:block;animation:envelope-open 0.6s ease both;}
+    @keyframes envelope-open{0%{transform:scale(0.5) rotate(-10deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+    .letter-modal-from{font-size:0.75rem;color:var(--text-soft);text-align:right;font-style:italic;margin-bottom:16px;}
+    .letter-modal-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--deep-rose);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--pink);}
+    .letter-modal-body{font-family:'Lora',serif;line-height:1.9;color:var(--text);font-size:0.95rem;white-space:pre-line;}
+    .letter-modal-sign{font-family:'Dancing Script',cursive;font-size:1.4rem;color:var(--deep-rose);margin-top:24px;text-align:right;}
+    .letter-modal-actions{margin-top:20px;text-align:center;}
+    .progress-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(249,198,212,0.3);border:1px solid var(--pink);border-radius:50px;padding:6px 16px;font-size:0.82rem;font-weight:600;color:var(--deep-rose);margin-bottom:20px;}
+  </style>
+</head>
+<body>
+<div class="bg-hearts" id="bgHearts"></div>
+
+<nav class="nav">
+  <a href="../../hub.html" class="back-btn">← Back</a>
+  <div class="nav-logo">Open When 💌</div>
+  <div></div>
+</nav>
+
+<div class="container">
+  <div class="section-tag" style="margin-top:32px">Letters With Love 💕</div>
+  <h1 class="section-title">Open When...<br><em>Letters Just For You</em></h1>
+  <p class="section-sub">7 special letters, written with all my love 🌸</p>
+  <div class="progress-pill" id="progressPill">0/7 opened</div>
+  <div class="ow-grid" id="owGrid"></div>
+</div>
+
+<!-- Letter Modal -->
+<div class="letter-modal hidden" id="letterModal">
+  <div class="letter-modal-inner">
+    <button class="letter-modal-close" id="closeModal">✕</button>
+    <div class="letter-envelope-top">
+      <span class="letter-envelope-icon" id="modalIcon">📬</span>
+    </div>
+    <div class="letter-modal-from">From Harsh, with all my love 💕</div>
+    <div class="letter-modal-title" id="modalTitle"></div>
+    <div class="letter-modal-body" id="modalBody"></div>
+    <div class="letter-modal-sign">— Tumhara Harsh ❤️</div>
+    <div class="letter-modal-actions">
+      <button class="btn-primary" id="closeModalBtn">Close 💌</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase = createClient('https://xvqpafstggnwtwppxnal.supabase.co','sb_publishable_kXy3ZRzTVPl3-f_FPFYXUQ_7cWNqZVE',{auth:{persistSession:true}});
+const {data:{session}} = await supabase.auth.getSession();
+if(!session){window.location.href='../../login.html';}
+const userId = session.user.id;
+
+const ENVELOPES = [
+  {
+    id:'angry', icon:'😤', title:'Open When You\'re Angry', sub:'Let it out, then read this',
+    letter:`Meri jaan,
+
+Gussa hona bilkul okay hai. Iska matlab hai tum care karti ho — aur main chahta hoon ki tum kabhi apni feelings andar na dabao.
+
+Lekin jab gussa thoda kam ho jaye, toh bas itna yaad rakhna:
+
+Tum mere liye sabse pehli priority ho. Koi argument, koi baat, koi misunderstanding — kuch bhi tumhare saath meri dosti se badi nahi hai.
+
+Main perfect nahi hoon. Kabhi galat bhi rehta hoon. Lekin ek cheez jo galat kabhi nahi ho sakti — woh hai tumhare liye mera pyaar.
+
+Jab ready ho, baat karte hain. Koi rush nahi.
+Main yahin hoon. ❤️`
+  },
+  {
+    id:'sad', icon:'🥺', title:'Open When You\'re Sad', sub:'For your heavy-heart days',
+    letter:`Cutuuu,
+
+Pata hai sadness ko fix karna mushkil hota hai. Toh main fix karne ki koshish nahi karunga.
+
+Bas itna poochna chahta hoon — kya tum theek ho? Sach mein?
+
+Rona chahti ho toh ro lo. Rona weakness nahi, insaniyat hai. Aur tum sabse zyaada insaan ho jisme maine pyaar kiya hai.
+
+Yeh sad feeling hamesha nahi rahegi. Jaise raat ke baad din aata hai — tumhara bhi ek achha din zaroor aayega.
+
+Aur us din tak, main tumhare saath hoon. Poori tarah.
+
+Ek virtual hug bhej raha hoon — itna tight ki tumhe feel ho. 🧸
+
+Jab baat karni ho, main hoon. ❤️`
+  },
+  {
+    id:'missing', icon:'❤️', title:'Open When You Miss Me', sub:'Distance can\'t touch this',
+    letter:`Meri pyaari Cutuuu,
+
+Agar yeh letter padh rahi ho, iska matlab hai tumhare dil mein main hoon abhi bhi. Aur sach yeh hai ki main bhi tumhe miss kar raha hoon — shayad is waqt bhi.
+
+Distance ek illusion hai. Jo cheez matter karti hai — woh connection hai. Aur woh toh hamesha wahan hai, chahe hum kitne bhi door kyun na hon.
+
+30 March 2024 yaad hai? Pehli baar mila tha tumse. Uss din se kuch badal gaya tha. Zindagi thodi zyaada meaningful ho gayi thi.
+
+5 November 2024 — uss din tumhara hua. Officially. Aur woh feeling — koi distance nahi le sakta.
+
+Jaldi milenge. Promise. ❤️`
+  },
+  {
+    id:'cant_sleep', icon:'🌙', title:'Open When You Can\'t Sleep', sub:'For those quiet 3am moments',
+    letter:`Hey tum,
+
+Neemd nahi aa rahi? Main samajh sakta hoon.
+
+Pehle — phone rakh do ek second (yeh padh ke). Deep breath lo. Aankhen band karo.
+
+Ab socho: ek jagah jahan tum sabse zyaada safe feel karti ho. Wahan ka warmth. Wahan ki smell.
+
+Tum safe ho. Tum okay ho. Yeh raat bhi guzar jayegi.
+
+Agar kuch soch ke neend nahi aa rahi — toh kal mujhe batao. Main sunuunga. Poora poora.
+
+Abhi ke liye: imagine karo ek hug jo itna tight hai ki sab worries squeeze ho ke nikal jayein. Woh meri taraf se hai.
+
+Achhe sapne, meri jaan. 🌙`
+  },
+  {
+    id:'need_hug', icon:'🧸', title:'Open When You Need a Hug', sub:'Consider this a real one',
+    letter:`VIRTUAL HUG INITIATING... 🧸
+
+[Arms extending...]
+[Warmth loading...]
+[Love transferring...]
+
+HUG DELIVERED. ✅
+
+Ab seriously — tum deserve karti ho saari duniya ki hugs. Aur main chahta hoon ki kabhi bhi tum feel karo ki koi nahi — yaad karo: main hoon.
+
+Ek hug sirf physical touch nahi hoti. Yeh ek feeling hai ki koi tumhari parwah karta hai itni zyaada ki saari cheezein rokke tum tak pahunch jata hai.
+
+Main wahan nahi pahunch sakta abhi. Lekin yeh letter hai na. Aur is letter mein mera poora dil hai.
+
+Tum loved ho. Tum valued ho. Tum special ho.
+
+Khyal rakhna apna. 🧸❤️`
+  },
+  {
+    id:'motivation', icon:'💪', title:'Open When You Need Motivation', sub:'Your biggest cheerleader here',
+    letter:`Meri strongest Cutuuu,
+
+Pata hai main tumhare baare mein kya sochta hoon?
+
+Tum uss insaan ho jisne mushkilon ko dekha aur toh bhi aage badhi. Jo tham sakti thi — tum nahi thami. Jo dar sakti thi — tum dare, aur phir bhi kiya.
+
+Yeh jo challenge hai abhi tumhare saamne — yeh tumse bada nahi hai. Tum se bada kuch nahi hai.
+
+Aur agar kabhi lage ki akelay ho is sab mein — galat soch rahi ho. Main hoon. Hamesha.
+
+Tum kar sakti ho. Main jaanta hoon — kyunki main ne tumhe karte dekha hai.
+
+Ab jao. Aur kar dikhao. 💪❤️`
+  },
+  {
+    id:'smile', icon:'😊', title:'Open When You Want to Smile', sub:'Emergency happiness inside!',
+    letter:`HEY! TUMHE SMILE KARNI HAI? PERFECT JAGAH AAYI HO! 😊
+
+Official Smile Delivery:
+
+🌸 Tum itni cute ho ki flowers tumse jealous hain.
+❤️ Tumhari laugh meri world ki best sound hai.
+✨ Tum exist karti ho aur duniya better hai.
+🧸 Tumhare nakhre bhi adorable lagte hain.
+💕 Tumhara "hmm" bolne ka tarika — seriously cute.
+🌈 Tum mera favourite person ho is universe mein.
+
+Aur agar in sab se bhi smile nahi aayi — toh imagine karo ek teddy bear slip karke fall ho raha hai slow motion mein.
+
+...
+
+Mili na smile? 😄
+
+Love you so so much, Cutuuu. Hamesha ke liye. ❤️`
+  }
+];
+
+let openedIds = new Set();
+
+async function loadOpened() {
+  const {data} = await supabase.from('open_when_reads').select('envelope_id').eq('user_id',userId);
+  openedIds = new Set((data||[]).map(r=>r.envelope_id));
+  renderGrid();
+  updateProgress();
+}
+
+function renderGrid() {
+  const grid = document.getElementById('owGrid');
+  grid.innerHTML = '';
+  ENVELOPES.forEach(env=>{
+    const card = document.createElement('div');
+    card.className = `ow-card ${openedIds.has(env.id)?'opened':''}`;
+    card.innerHTML = `
+      ${openedIds.has(env.id)?'<div class="ow-opened-badge">✓</div>':''}
+      <span class="ow-card-icon">${env.icon}</span>
+      <div class="ow-card-title">${env.title}</div>
+      <div class="ow-card-sub">${openedIds.has(env.id)?'Already opened 💌':env.sub}</div>
+    `;
+    card.addEventListener('click',()=>openEnvelope(env));
+    grid.appendChild(card);
+  });
+}
+
+function updateProgress() {
+  document.getElementById('progressPill').textContent = `${openedIds.size}/7 opened`;
+}
+
+async function openEnvelope(env) {
+  // Show modal
+  document.getElementById('modalIcon').textContent = env.icon;
+  document.getElementById('modalTitle').textContent = env.title;
+  document.getElementById('modalBody').textContent = env.letter;
+  document.getElementById('letterModal').classList.remove('hidden');
+
+  // Save as opened
+  if(!openedIds.has(env.id)){
+    await supabase.from('open_when_reads').upsert({user_id:userId, envelope_id:env.id},{onConflict:'user_id,envelope_id'});
+    openedIds.add(env.id);
+    renderGrid();
+    updateProgress();
+  }
+}
+
+function closeModal(){document.getElementById('letterModal').classList.add('hidden');}
+document.getElementById('closeModal').addEventListener('click',closeModal);
+document.getElementById('closeModalBtn').addEventListener('click',closeModal);
+document.getElementById('letterModal').addEventListener('click',e=>{if(e.target===document.getElementById('letterModal'))closeModal();});
+
+// BG hearts
+const bg=document.getElementById('bgHearts');
+['❤️','💌','💕','🌸','✨'].forEach((e,i)=>{
+  const h=document.createElement('div');h.className='bg-heart';h.textContent=e;
+  h.style.cssText=`left:${5+i*18}%;animation-duration:${12+i*2}s;animation-delay:${i*1.5}s;font-size:0.7rem;`;
+  bg.appendChild(h);
+});
+
+loadOpened();
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Love Letter 💌 — Cutuuu</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/features.css">
+<style>
+  .letter-page { min-height: 100vh; background: linear-gradient(135deg, #fff0f5 0%, #fdf4ff 100%); padding: 1.5rem; display: flex; flex-direction: column; align-items: center; }
+  .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--rose); text-decoration: none; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-dark); text-align: center; margin-bottom: 0.4rem; }
+  .page-subtitle { color: var(--text-muted); text-align: center; font-size: 0.9rem; margin-bottom: 2rem; }
+  .envelope-stage { max-width: 440px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+  .env-box { width: 100%; max-width: 340px; background: linear-gradient(135deg, #fce7f3, #f9a8d4); border-radius: 20px; padding: 2.2rem 1.5rem; text-align: center; cursor: pointer; box-shadow: 0 12px 35px rgba(244,114,182,0.28); border: 2px solid white; transition: transform 0.35s; position: relative; }
+  .env-box:hover { transform: translateY(-4px); }
+  .env-seal { width: 64px; height: 64px; border-radius: 50%; background: white; margin: 0 auto 0.8rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; box-shadow: 0 4px 15px rgba(244,114,182,0.3); }
+  .env-label { font-family: 'Dancing Script', cursive; font-size: 1.5rem; color: #9d174d; font-weight: 700; }
+  .env-hint { font-size: 0.82rem; color: #be185d; margin-top: 0.4rem; opacity: 0.85; }
+  .letter-sheet { display: none; width: 100%; background: #fffdf9; border: 2px solid #fbcfe8; border-radius: 24px; padding: 2rem 1.6rem; margin-top: 1.5rem; box-shadow: 0 12px 40px rgba(0,0,0,0.09); animation: unfold 0.55s ease; }
+  .letter-sheet.open { display: block; }
+  @keyframes unfold { from{opacity:0;transform:translateY(16px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+  .letter-salutation { font-family: 'Dancing Script', cursive; font-size: 1.6rem; color: var(--rose-dark); margin-bottom: 1rem; }
+  .letter-body { font-family: 'Lora', serif; font-size: 1rem; line-height: 1.9; color: var(--text-dark); white-space: pre-wrap; margin-bottom: 1.4rem; }
+  .letter-sign { font-family: 'Dancing Script', cursive; font-size: 1.4rem; color: var(--rose); text-align: right; margin-bottom: 1.2rem; }
+  .letter-actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+  .btn-pink { background: var(--gradient-love); color: white; border: none; padding: 0.75rem 1.4rem; border-radius: 50px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+  .btn-soft { background: #fce7f3; color: #be185d; border: none; padding: 0.75rem 1.4rem; border-radius: 50px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+  .edit-area { display: none; width: 100%; margin-top: 1rem; }
+  .edit-area.show { display: block; }
+  .edit-textarea { width: 100%; min-height: 180px; padding: 1rem; border: 2px solid #f9a8d4; border-radius: 16px; font-family: 'Lora', serif; font-size: 0.95rem; line-height: 1.7; box-sizing: border-box; margin-bottom: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="letter-page">
+  <a href="../../hub.html" class="back-link">← Back to Universe</a>
+  <h1 class="page-title">💌 Interactive Love Letter</h1>
+  <p class="page-subtitle">Tap the wax seal to open & close your letter 💕</p>
+
+  <div class="envelope-stage">
+    <div class="env-box" id="envelopeBtn" onclick="toggleEnvelope()">
+      <div class="env-seal" id="envSeal">💌</div>
+      <div class="env-label">For My Cutuuu ❤️</div>
+      <div class="env-hint" id="envHint">Tap to open envelope</div>
+    </div>
+
+    <div class="letter-sheet" id="letterSheet">
+      <div class="letter-salutation">Meri Pyaari Cutuuu,</div>
+      <div class="letter-body" id="letterBody"></div>
+      <div class="letter-sign">Hamesha sirf tumhara,<br>Harsh ❤️</div>
+
+      <div class="edit-area" id="editArea">
+        <textarea class="edit-textarea" id="editTextarea"></textarea>
+        <div class="letter-actions">
+          <button class="btn-pink" onclick="saveLetter()">Save Letter 💾</button>
+          <button class="btn-soft" onclick="toggleEdit(false)">Cancel</button>
+        </div>
+      </div>
+
+      <div class="letter-actions" id="viewActions">
+        <button class="btn-soft" onclick="toggleEdit(true)">✏️ Edit Letter</button>
+        <button class="btn-pink" onclick="toggleEnvelope()">Fold Envelope 💌</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { supabase, showToast, logActivity } from '../../js/supabase-client.js';
+import { requireAuth } from '../../js/auth.js';
+
+const DEFAULT_LETTER = `Since 30 March 2024, when our paths first crossed, life quietly became warmer, softer, and infinitely brighter. And on 05 November 2024, when we became officially ours, my heart finally found its home.
+
+Thank you for every laugh, every late conversation, every little look, and even every cute nakhra. You don't even realize how much joy just seeing your name brings me.
+
+No matter what kind of day you're having, remember this: you are deeply loved, fiercely cherished, and never alone.`;
+
+const currentUser = await requireAuth('../../login.html');
+let isOpen = false;
+let letterText = localStorage.getItem('cutuuu_love_letter') || DEFAULT_LETTER;
+
+async function loadLetter() {
+  try {
+    const { data } = await supabase
+      .from('shared_messages')
+      .select('content')
+      .eq('feature', 'love_letter')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (data?.content) letterText = data.content;
+  } catch {}
+  document.getElementById('letterBody').textContent = letterText;
+}
+
+window.toggleEnvelope = function() {
+  isOpen = !isOpen;
+  document.getElementById('letterSheet').classList.toggle('open', isOpen);
+  document.getElementById('envSeal').textContent = isOpen ? '💖' : '💌';
+  document.getElementById('envHint').textContent = isOpen ? 'Tap to fold back into envelope' : 'Tap to open envelope';
+};
+
+window.toggleEdit = function(show) {
+  document.getElementById('editTextarea').value = letterText;
+  document.getElementById('editArea').classList.toggle('show', show);
+  document.getElementById('viewActions').style.display = show ? 'none' : 'flex';
+  document.getElementById('letterBody').style.display = show ? 'none' : 'block';
+};
+
+window.saveLetter = async function() {
+  const updated = document.getElementById('editTextarea').value.trim();
+  if (!updated) { showToast('Write something sweet first 💌', 'error'); return; }
+  letterText = updated;
+  localStorage.setItem('cutuuu_love_letter', letterText);
+  document.getElementById('letterBody').textContent = letterText;
+  try {
+    await supabase.from('shared_messages').insert({
+      sender_id: currentUser.id,
+      feature: 'love_letter',
+      content: letterText
+    });
+    await logActivity(currentUser.id, 'letter_updated', 'Updated the love letter 💌');
+  } catch {}
+  window.toggleEdit(false);
+  showToast('Love letter saved! 💌');
+};
+
+loadLetter();
+</script>
+</body>
+</html>

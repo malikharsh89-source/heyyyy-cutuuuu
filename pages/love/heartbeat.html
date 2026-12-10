@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#f9c6d4"/>
+  <title>Our Heartbeat 💓</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/base.css"/>
+  <style>
+    body{background:linear-gradient(135deg,#1a0a10 0%,#2d1520 50%,#1a0a10 100%);min-height:100vh;padding-bottom:60px;color:white;}
+    .nav{background:rgba(26,10,16,0.8);border-bottom-color:rgba(249,198,212,0.15);}
+    .nav-logo,.back-btn{color:var(--pink)!important;}
+    .heartbeat-center{text-align:center;padding:60px 20px 40px;position:relative;}
+    .heart-giant{
+      font-size:8rem;display:block;cursor:pointer;user-select:none;
+      animation:giant-beat 1.5s ease infinite;
+      filter:drop-shadow(0 0 30px rgba(232,121,142,0.8));
+      transition:filter 0.3s;
+    }
+    @keyframes giant-beat{
+      0%,100%{transform:scale(1);}
+      14%{transform:scale(1.25);}
+      28%{transform:scale(1);}
+      42%{transform:scale(1.15);}
+      70%{transform:scale(1);}
+    }
+    .heart-giant:active{transform:scale(0.9)!important;}
+    .heart-rings-wrap{position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);pointer-events:none;}
+    .heart-ring{
+      position:absolute;border:2px solid rgba(232,121,142,0.4);border-radius:50%;
+      animation:ring-expand 2s ease infinite;
+    }
+    .heart-ring:nth-child(1){width:160px;height:160px;margin:-80px 0 0 -80px;animation-delay:0s;}
+    .heart-ring:nth-child(2){width:220px;height:220px;margin:-110px 0 0 -110px;animation-delay:0.5s;}
+    .heart-ring:nth-child(3){width:300px;height:300px;margin:-150px 0 0 -150px;animation-delay:1s;}
+    @keyframes ring-expand{0%{opacity:0.6;transform:scale(0.8);}100%{opacity:0;transform:scale(1.4);}}
+    .heart-floating-container{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+    .tap-hint{font-family:'Dancing Script',cursive;font-size:1.2rem;color:rgba(249,198,212,0.6);margin:20px 0;animation:hint-pulse 2s ease infinite;}
+    @keyframes hint-pulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+    .tap-count{font-size:0.8rem;color:rgba(249,198,212,0.4);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:30px;}
+    .message-box{
+      max-width:460px;margin:0 auto 20px;
+      background:rgba(255,255,255,0.08);backdrop-filter:blur(16px);
+      border:1px solid rgba(249,198,212,0.2);border-radius:20px;
+      padding:24px;min-height:80px;display:flex;align-items:center;justify-content:center;
+    }
+    .message-text{font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--pink);text-align:center;line-height:1.5;}
+    .special-reveal{
+      max-width:460px;margin:0 auto;
+      background:linear-gradient(135deg,rgba(212,160,84,0.2),rgba(201,85,120,0.2));
+      border:1px solid rgba(212,160,84,0.4);border-radius:20px;padding:24px;
+      display:none;animation:fadeInUp 0.6s ease both;
+    }
+    .special-reveal.visible{display:block;}
+    .special-reveal-title{font-family:'Playfair Display',serif;font-size:1rem;color:#d4a054;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;}
+    .special-reveal-text{font-family:'Dancing Script',cursive;font-size:1.3rem;color:white;line-height:1.6;}
+    .glow-pink{filter:drop-shadow(0 0 40px rgba(232,121,142,1))!important;}
+    .glow-lavender{filter:drop-shadow(0 0 40px rgba(201,160,220,1))!important;}
+    .glow-gold{filter:drop-shadow(0 0 40px rgba(212,160,84,1))!important;}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  </style>
+</head>
+<body>
+<div class="heart-floating-container" id="heartContainer"></div>
+
+<nav class="nav">
+  <a href="../../hub.html" class="back-btn" style="color:var(--pink)">← Back</a>
+  <div class="nav-logo">Our Heartbeat 💓</div>
+  <div></div>
+</nav>
+
+<div class="heartbeat-center">
+  <div style="position:relative;display:inline-block;">
+    <div class="heart-rings-wrap">
+      <div class="heart-ring"></div>
+      <div class="heart-ring"></div>
+      <div class="heart-ring"></div>
+    </div>
+    <span class="heart-giant" id="heartBtn">❤️</span>
+  </div>
+
+  <div class="tap-hint">Tap the heart to feel our love 💓</div>
+  <div class="tap-count" id="tapCount">0 heartbeats shared</div>
+
+  <div class="message-box" id="messageBox">
+    <div class="message-text" id="messageText">Tap to reveal a message... ✨</div>
+  </div>
+
+  <div class="special-reveal" id="specialReveal5">
+    <div class="special-reveal-title">✨ Secret Unlocked</div>
+    <div class="special-reveal-text" id="special5Text"></div>
+  </div>
+
+  <div class="special-reveal" id="specialReveal10" style="margin-top:16px;">
+    <div class="special-reveal-title">💛 Ultimate Secret</div>
+    <div class="special-reveal-text" id="special10Text"></div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase = createClient('https://xvqpafstggnwtwppxnal.supabase.co','sb_publishable_kXy3ZRzTVPl3-f_FPFYXUQ_7cWNqZVE',{auth:{persistSession:true}});
+const {data:{session}} = await supabase.auth.getSession();
+if(!session){window.location.href='../../login.html';}
+
+const MESSAGES = [
+  "Our love is real aur hamesha rahega 💗",
+  "Tum mere dil ki best notification ho ❤️",
+  "Tumhare saath har din Valentine's Day hai 🌹",
+  "Mera favourite sound? Tumhara laugh 🎵",
+  "30 March 2024 — woh din main bhool nahi sakta 💕",
+  "Tum mere liye choose karna best decision tha ✨",
+  "5 November 2024 — officially tumhara hua ❤️",
+  "Tumhara hath pakad ke duniya better lagti hai 🌸",
+  "Tum mera ghar ho, Cutuuu 🏠❤️",
+  "Teri aankhon mein dekh ke sab bhool jaata hoon 👀",
+  "Sirf tum. Hamesha sirf tum. 💫",
+  "Tumhari zid bhi mujhe smile deti hai 😊",
+  "Koi bhi distance hamari duri nahi kar sakta 💗",
+  "Tum meri duniya ka sabse khoobsurat hissa ho 🌺",
+  "Main bahut lucky hoon — seriously 💝",
+];
+
+const SPECIAL_5 = "5 baar tap kiya matlab tumhara bhi dil yahan hai. Sunn — yeh jo 'dhak dhak' feel ho rahi hai na? Woh hamari love story ki heartbeat hai. 30 March 2024 se shuru hui, hamesha chalta rahega. ❤️";
+const SPECIAL_10 = "10 heartbeats! Tum itni dedicated ho yeh check karne mein ki main seriously aur zyaada fall in love ho gaya abhi. Cutuuu — tum meri zindagi ki best cheez ho. Hamesha. 💛✨";
+
+const GLOWS = ['','glow-pink','glow-lavender','glow-gold'];
+let tapCount = parseInt(localStorage.getItem('heartbeat_taps')||'0');
+let msgIndex = parseInt(localStorage.getItem('heartbeat_msg')||'0');
+
+updateDisplay();
+
+document.getElementById('heartBtn').addEventListener('click', onTap);
+document.getElementById('heartBtn').addEventListener('touchstart', (e)=>{e.preventDefault();onTap();},{passive:false});
+
+function onTap() {
+  tapCount++;
+  msgIndex = (msgIndex+1) % MESSAGES.length;
+  localStorage.setItem('heartbeat_taps', tapCount);
+  localStorage.setItem('heartbeat_msg', msgIndex);
+
+  // Animate
+  const heart = document.getElementById('heartBtn');
+  heart.style.transform = 'scale(1.4)';
+  setTimeout(()=>heart.style.transform='',300);
+
+  // Change glow
+  heart.className = 'heart-giant ' + GLOWS[tapCount % GLOWS.length];
+
+  // Show message
+  const msgEl = document.getElementById('messageText');
+  msgEl.style.opacity='0';
+  setTimeout(()=>{
+    msgEl.textContent = MESSAGES[msgIndex];
+    msgEl.style.opacity='1';
+  },200);
+
+  // Spawn floating hearts
+  spawnHeart();
+
+  // Special reveals
+  if(tapCount===5) {
+    const el=document.getElementById('specialReveal5');
+    document.getElementById('special5Text').textContent=SPECIAL_5;
+    el.classList.add('visible');
+    el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  if(tapCount===10) {
+    const el=document.getElementById('specialReveal10');
+    document.getElementById('special10Text').textContent=SPECIAL_10;
+    el.classList.add('visible');
+    el.scrollIntoView({behavior:'smooth',block:'nearest'});
+    launchConfetti();
+  }
+
+  updateDisplay();
+}
+
+function updateDisplay() {
+  document.getElementById('tapCount').textContent = `${tapCount} heartbeat${tapCount===1?'':'s'} shared`;
+  if(tapCount>=5) document.getElementById('specialReveal5').classList.add('visible');
+  if(tapCount>=10) document.getElementById('specialReveal10').classList.add('visible');
+  if(tapCount>=5){document.getElementById('special5Text').textContent=SPECIAL_5;}
+  if(tapCount>=10){document.getElementById('special10Text').textContent=SPECIAL_10;}
+}
+
+function spawnHeart(){
+  const container=document.getElementById('heartContainer');
+  const emojis=['❤️','💕','💗','💖','💓'];
+  const h=document.createElement('div');
+  h.style.cssText=`position:absolute;left:${30+Math.random()*40}%;top:${20+Math.random()*40}%;font-size:${1+Math.random()}rem;animation:floatHeart 1.5s ease forwards;pointer-events:none;z-index:10;`;
+  h.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+  container.appendChild(h);
+  setTimeout(()=>h.remove(),1600);
+}
+
+function launchConfetti(){
+  const canvas=document.createElement('canvas');
+  canvas.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none;';
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  document.body.appendChild(canvas);
+  const ctx=canvas.getContext('2d');
+  const pieces=Array.from({length:80},()=>({
+    x:Math.random()*canvas.width,y:-20,
+    w:6+Math.random()*8,h:4+Math.random()*6,
+    color:['#f9c6d4','#e8798e','#c95578','#e8d5f5','#d4a054','#ffffff'][Math.floor(Math.random()*6)],
+    vx:-1+Math.random()*2,vy:3+Math.random()*4,angle:Math.random()*Math.PI*2,av:(-0.1+Math.random()*0.2),alpha:1
+  }));
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.angle+=p.av;if(frame>60)p.alpha-=0.02;ctx.save();ctx.globalAlpha=Math.max(0,p.alpha);ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.angle);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+    frame++;if(frame<120)requestAnimationFrame(draw);else canvas.remove();
+  }draw();
+}
+</script>
+</body>
+</html>
