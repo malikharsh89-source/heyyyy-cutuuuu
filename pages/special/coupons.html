@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#f9c6d4"/>
+  <title>Love Coupons 🎟️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/base.css"/>
+  <link rel="stylesheet" href="../../css/features.css"/>
+  <style>
+    body{background:linear-gradient(135deg,#fff5f8 0%,#f8f0ff 100%);min-height:100vh;padding-bottom:80px;}
+    .coupons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-top:28px;}
+    .coupon-wrap{position:relative;}
+    .coupon-card{
+      background:white;border:2px dashed var(--rose);border-radius:20px;
+      padding:22px 14px;text-align:center;cursor:pointer;
+      transition:transform 0.3s var(--spring),box-shadow 0.3s;
+      position:relative;overflow:hidden;
+    }
+    .coupon-card::before{content:'✂️';position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:0.9rem;}
+    .coupon-card:hover{transform:translateY(-5px);box-shadow:0 12px 32px rgba(201,85,120,0.2);}
+    .coupon-card.redeemed{opacity:0.55;cursor:not-allowed;}
+    .coupon-icon{font-size:2.5rem;display:block;margin-bottom:10px;}
+    .coupon-name{font-family:'Playfair Display',serif;font-size:0.9rem;font-weight:700;color:var(--dark-mid);margin-bottom:4px;}
+    .coupon-desc{font-size:0.72rem;color:var(--text-soft);line-height:1.4;}
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;padding:16px;}
+    .modal-box{background:white;border-radius:24px;padding:28px;width:100%;max-width:420px;}
+    .modal-title{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--deep-rose);margin-bottom:6px;}
+    .modal-sub{font-size:0.85rem;color:var(--text-soft);margin-bottom:20px;}
+    .coupon-preview{text-align:center;padding:20px;background:linear-gradient(135deg,rgba(249,198,212,0.2),rgba(232,213,245,0.2));border-radius:16px;margin-bottom:20px;}
+    .coupon-preview-icon{font-size:3rem;display:block;margin-bottom:8px;}
+    .coupon-preview-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--deep-rose);font-weight:700;}
+    .note-input{width:100%;padding:10px 14px;border:2px solid var(--pink);border-radius:12px;font-size:0.9rem;font-family:inherit;outline:none;resize:none;min-height:80px;transition:border-color 0.3s;}
+    .note-input:focus{border-color:var(--rose);}
+    .modal-actions{display:flex;gap:12px;margin-top:20px;justify-content:flex-end;}
+    /* History */
+    .history-section{margin-top:40px;}
+    .history-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--deep-rose);margin-bottom:16px;}
+    .history-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:white;border:1.5px solid var(--pink);border-radius:16px;margin-bottom:10px;}
+    .history-icon{font-size:1.5rem;flex-shrink:0;}
+    .history-info{flex:1;}
+    .history-name{font-weight:600;font-size:0.9rem;color:var(--text);}
+    .history-time{font-size:0.75rem;color:var(--text-soft);margin-top:2px;}
+    .history-note{font-size:0.8rem;color:var(--text-soft);font-style:italic;margin-top:3px;}
+    .status-pill{padding:4px 12px;border-radius:50px;font-size:0.72rem;font-weight:700;cursor:pointer;}
+    .status-pending{background:rgba(249,198,212,0.4);color:var(--deep-rose);}
+    .status-fulfilled{background:rgba(144,238,144,0.3);color:#2d7a3a;}
+    .status-declined{background:rgba(200,200,200,0.3);color:#666;}
+    .success-banner{background:linear-gradient(135deg,var(--rose),var(--deep-rose));color:white;border-radius:16px;padding:16px 20px;text-align:center;margin-bottom:16px;display:none;animation:fadeInUp 0.4s ease both;}
+    .success-banner.visible{display:block;}
+  </style>
+</head>
+<body>
+<div class="bg-hearts" id="bgHearts"></div>
+
+<nav class="nav">
+  <a href="../../hub.html" class="back-btn">← Back</a>
+  <div class="nav-logo">Love Coupons 🎟️</div>
+  <div></div>
+</nav>
+
+<div class="container">
+  <div class="section-tag" style="margin-top:32px">Redeem With Love 💝</div>
+  <h1 class="section-title">Love<br><em>Coupons</em></h1>
+  <p class="section-sub">Pick a coupon and redeem it! Harsh will fulfill it. 🌸</p>
+
+  <div class="success-banner" id="successBanner">
+    <div style="font-size:1.5rem;margin-bottom:4px">🎉</div>
+    <div id="successText">Coupon redeemed! Harsh ko notification chali gayi. ❤️</div>
+  </div>
+
+  <div class="coupons-grid" id="couponsGrid"></div>
+
+  <div class="history-section">
+    <h2 class="history-title">Redemption History 📋</h2>
+    <div id="historyList"><p style="color:var(--text-soft);font-size:0.9rem;">No redemptions yet 🌸</p></div>
+  </div>
+</div>
+
+<!-- Redeem Modal -->
+<div class="modal-overlay hidden" id="redeemModal">
+  <div class="modal-box">
+    <h2 class="modal-title">Redeem Coupon 🎟️</h2>
+    <p class="modal-sub">Send this coupon to Harsh and he'll fulfill it ❤️</p>
+    <div class="coupon-preview">
+      <span class="coupon-preview-icon" id="modalIcon"></span>
+      <div class="coupon-preview-name" id="modalName"></div>
+    </div>
+    <label style="font-size:0.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:6px;">Add a note (optional)</label>
+    <textarea class="note-input" id="couponNote" placeholder="kuch kehna hai? e.g. 'aaj chahiye!' 😊"></textarea>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelRedeemBtn">Cancel</button>
+      <button class="btn-primary" id="confirmRedeemBtn">Send Coupon ❤️</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase = createClient('https://xvqpafstggnwtwppxnal.supabase.co','sb_publishable_kXy3ZRzTVPl3-f_FPFYXUQ_7cWNqZVE',{auth:{persistSession:true}});
+const {data:{session}} = await supabase.auth.getSession();
+if(!session){window.location.href='../../login.html';}
+const userId = session.user.id;
+
+const {data:profiles} = await supabase.from('profiles').select('*');
+const me = profiles?.find(p=>p.id===userId);
+const other = profiles?.find(p=>p.id!==userId);
+const myName = me?.display_name||'You';
+const isOwner = me?.role==='owner';
+
+const COUPONS = [
+  {id:'hug',       icon:'🤗', name:'Virtual Hug',       desc:'One unlimited warm virtual hug'},
+  {id:'food',      icon:'🍕', name:'Food Treat',         desc:'One meal of your choice, on me'},
+  {id:'date',      icon:'🌹', name:'Romantic Date',      desc:'One date, your venue pick'},
+  {id:'forehead',  icon:'😘', name:'Forehead Kiss',      desc:'One forehead kiss coupon'},
+  {id:'movie',     icon:'🎬', name:'Movie Night',        desc:'One movie night, your pick'},
+  {id:'cuddle',    icon:'🧸', name:'Cuddle Session',     desc:'One long cuddle, no time limit'},
+  {id:'surprise',  icon:'🎁', name:'Surprise Gift',      desc:'One mystery surprise from Harsh'},
+  {id:'listen',    icon:'👂', name:'Listening Session',  desc:'100% attention, listen to anything'},
+];
+
+let selectedCoupon = null;
+
+function renderCoupons(){
+  const grid = document.getElementById('couponsGrid');
+  grid.innerHTML = COUPONS.map(c=>`
+    <div class="coupon-wrap">
+      <div class="coupon-card" data-id="${c.id}">
+        <span class="coupon-icon">${c.icon}</span>
+        <div class="coupon-name">${c.name}</div>
+        <div class="coupon-desc">${c.desc}</div>
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.coupon-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      const c = COUPONS.find(c=>c.id===card.dataset.id);
+      if(!c) return;
+      selectedCoupon=c;
+      document.getElementById('modalIcon').textContent=c.icon;
+      document.getElementById('modalName').textContent=c.name;
+      document.getElementById('couponNote').value='';
+      document.getElementById('redeemModal').classList.remove('hidden');
+    });
+  });
+}
+
+async function loadHistory(){
+  const {data} = await supabase.from('coupon_redemptions').select('*').or(`redeemed_by.eq.${userId}${other?`,redeemed_by.eq.${other.id}`:''}`).order('created_at',{ascending:false}).limit(20);
+  const list = document.getElementById('historyList');
+  if(!data?.length){list.innerHTML='<p style="color:var(--text-soft);font-size:0.9rem;">No redemptions yet 🌸</p>';return;}
+  const couponMap = Object.fromEntries(COUPONS.map(c=>[c.id,c]));
+  list.innerHTML = data.map(r=>{
+    const c=couponMap[r.coupon_type]||{icon:'🎟️',name:r.coupon_label};
+    const isMine=r.redeemed_by===userId;
+    const statusClass=`status-${r.status}`;
+    const statusText={pending:'Pending ⏳',fulfilled:'Fulfilled ✅',declined:'Declined ❌'}[r.status]||r.status;
+    return `
+      <div class="history-item">
+        <div class="history-icon">${c.icon}</div>
+        <div class="history-info">
+          <div class="history-name">${c.name} ${isMine?'(You redeemed)':'(Partner redeemed)'}</div>
+          ${r.note?`<div class="history-note">"${r.note}"</div>`:''}
+          <div class="history-time">${formatTimeAgo(r.created_at)}</div>
+        </div>
+        ${(isOwner&&r.status==='pending')?`<button class="status-pill status-pending" data-fulfill="${r.id}">Mark Fulfilled</button>`:
+          `<span class="status-pill ${statusClass}">${statusText}</span>`}
+      </div>`;
+  }).join('');
+
+  list.querySelectorAll('[data-fulfill]').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      await supabase.from('coupon_redemptions').update({status:'fulfilled',fulfilled_at:new Date().toISOString()}).eq('id',btn.dataset.fulfill);
+      loadHistory();
+    });
+  });
+}
+
+document.getElementById('cancelRedeemBtn').addEventListener('click',()=>document.getElementById('redeemModal').classList.add('hidden'));
+
+document.getElementById('confirmRedeemBtn').addEventListener('click', async()=>{
+  if(!selectedCoupon) return;
+  const note = document.getElementById('couponNote').value.trim();
+  const btn = document.getElementById('confirmRedeemBtn');
+  btn.disabled=true; btn.textContent='Sending...';
+
+  const {error} = await supabase.from('coupon_redemptions').insert({
+    redeemed_by: userId,
+    coupon_type: selectedCoupon.id,
+    coupon_label: selectedCoupon.name,
+    note: note||null,
+    status: 'pending',
+  });
+
+  if(!error && other){
+    await supabase.from('notifications').insert({
+      recipient_id:other.id, sender_id:userId, type:'coupon',
+      title:`${myName} ne ek coupon redeem kiya: ${selectedCoupon.name}! 🎟️`,
+      body:note||'Check your coupons ❤️', data:{}
+    });
+    await supabase.from('activity_feed').insert({
+      actor_id:userId, action_type:'coupon', action_label:`${myName} ne "${selectedCoupon.name}" coupon redeem kiya 🎟️`
+    });
+  }
+
+  document.getElementById('redeemModal').classList.add('hidden');
+  const banner=document.getElementById('successBanner');
+  banner.classList.add('visible');
+  setTimeout(()=>banner.classList.remove('visible'),4000);
+  btn.disabled=false; btn.textContent='Send Coupon ❤️';
+  loadHistory();
+});
+
+function formatTimeAgo(ts){
+  const diff=Date.now()-new Date(ts).getTime();
+  const mins=Math.floor(diff/60000);
+  if(mins<1)return'Just now';
+  if(mins<60)return`${mins}m ago`;
+  const hrs=Math.floor(mins/60);
+  if(hrs<24)return`${hrs}h ago`;
+  return`${Math.floor(hrs/24)}d ago`;
+}
+
+// BG hearts
+const bg=document.getElementById('bgHearts');
+['❤️','🎟️','💕','🌸'].forEach((e,i)=>{const h=document.createElement('div');h.className='bg-heart';h.textContent=e;h.style.cssText=`left:${8+i*22}%;animation-duration:${12+i*2}s;animation-delay:${i*2}s;font-size:0.65rem;`;bg.appendChild(h);});
+
+renderCoupons();
+loadHistory();
+</script>
+</body>
+</html>
